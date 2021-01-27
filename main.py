@@ -53,9 +53,9 @@ if __name__ == "__main__":
     s = Node.new_start_node(.1, 100000)
     s.p = 100000
 
-    a = Node(s, None, 3, .3, 1000, 1, 0.001, 0)
+    a = Node(s, None, 3, .3, 1000, 1e-3, 0.001, 0)
     s.next = a
-    b = Node(a, None, 10, .4, 1000, 1, 0.001, 0)
+    b = Node(a, None, 10, .4, 1000, 1e-3, 0.001, 0)
     a.next = b
 
     n = a
