@@ -1,6 +1,7 @@
 import math
 import scipy.optimize as optimize
-
+import random
+import string
 
 class Node:
 
@@ -20,6 +21,8 @@ class Node:
         self.p = None
         self.reynold = None
         self.lamb = None
+
+        self.id = "".join([random.choice(string.ascii_letters+string.digits) for _ in range(8)])
 
     @staticmethod
     def new_start_node(volume_flow, pressure):
