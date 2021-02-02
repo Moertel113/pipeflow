@@ -21,7 +21,8 @@ class FlowGraph:
         return pow(lamb, -.5) + 2 * math.log10(1.51 / reynold / pow(lamb, .5) + roughness / 3.71 / diameter)
 
     def test_setup(self):
-        # add nodes node 1 has a set Pressure, node 2 and 3 are unknown
+        # add nodes node 1 has a set p
+        # ressure, node 2 and 3 are unknown
         self.graph.add_nodes_from([(0, {"pressure": [1e5], "ext": [1]}),
                                    (1, {"pressure": [None], "ext": [None]}),
                                    (2, {"pressure": [None], "ext": [None]})])
@@ -65,7 +66,7 @@ class FlowGraph:
 
     def equation_system(self, vec):
 
-        print(f"-----\nvec:{vec},unkowns:{self.unknowns}]")
+        print(f"-----\nvec:{vec},unknowns:{self.unknowns}]")
 
         # set unknowns
         for i in range(len(vec)):
