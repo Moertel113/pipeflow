@@ -16,6 +16,7 @@ class FlowGraph:
         self.graph = nx.DiGraph()
 
         self.unknowns = []
+        self.solution = None
 
     def colbrook_white(self, lamb, reynold, roughness, diameter):
         return pow(lamb, -.5) + 2 * math.log10(1.51 / reynold / pow(lamb, .5) + roughness / 3.71 / diameter)
@@ -36,11 +37,13 @@ class FlowGraph:
 
     def debug_show_graph(self):
         labels = nx.get_node_attributes(self.graph, "pressure")
-        nx.draw(self.graph, labels=labels)
+        pos = nx.spring_layout(self.graph)
+        nx.draw(self.graph, pos=pos, labels=labels)
         edge_labels = nx.get_edge_attributes(self.graph, "volume_flow")
-        print(edge_labels)
-        nx.draw_networkx_edge_labels(self.graph, pos=nx.spring_layout(self.graph), edge_labels=edge_labels)
+        nx.draw_networkx_edge_labels(self.graph, pos=pos, edge_labels=edge_labels)
         plt.show()
+
+        print(f"Solution:{self.solution}")
 
     def gen_unknown_vector(self):
 
@@ -82,12 +85,12 @@ class FlowGraph:
             out_edges = self.graph.out_edges(key)
             in_edges = self.graph.in_edges(key)
 
-            # add conservation of volume for every node
+            # add conservation of volume equation for every node
             mass_eq = node["ext"][0] - sum([self.graph.edges[edge]["volume_flow"][0] for edge in out_edges]) + sum(
                 [self.graph.edges[edge]["volume_flow"][0] for edge in in_edges])
             eq.append(mass_eq)
 
-            # add flow quotient for every node
+            # add flow quotient equation for every node
             v_in = node["ext"][0] + sum([self.graph.edges[edge]["volume_flow"][0] for edge in in_edges])
             hyd_r_sum = 0
             for key in out_edges:
@@ -103,15 +106,35 @@ class FlowGraph:
 
         return eq
 
+    def calculate_pressure_losses(self):
+        # find root node
+        root = None
+        for key in self.graph.nodes.keys():
+            if not self.graph.in_edges(key):
+                root = key
+                break
+
+        # traverse through graph and calculate pressure losses
+        stack = [e[1] for e in list(self.graph.out_edges(root))]
+        while (stack):
+            print(stack)
+            v = stack.pop()
+            e = list(self.graph.in_edges(v))[0]
+            print(e)
+            u = self.graph.nodes[e[0]]
+            print(u)
+            self.graph.nodes[v]["pressure"][0] = u["pressure"][0] - self.calculate_hyd_r(self.graph.edges[e]) * \
+                                                 self.graph.edges[e]["volume_flow"][0] ** 2
+
     def solve(self):
-        return sc.optimize.root(g.equation_system, [1]*len(self.unknowns), method="lm")
+        self.gen_unknown_vector()
+        self.solution = sc.optimize.root(g.equation_system, [1] * len(self.unknowns), method="lm")
+        self.calculate_pressure_losses()
 
 
 if __name__ == "__main__":
     g = FlowGraph(1e3, 1e-3)
     g.test_setup()
-    g.gen_unknown_vector()
-    print(g.equation_system([1 for _ in range(len(g.unknowns))]))
-    print(g.solve())
+    g.solve()
 
     g.debug_show_graph()
