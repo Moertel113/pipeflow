@@ -25,15 +25,22 @@ class FlowGraph:
         # add nodes node 1 has a set p
         # ressure, node 2 and 3 are unknown
         self.graph.add_nodes_from([(0, {"pressure": [1e5], "ext": [1]}),
-                                   (1, {"pressure": [None], "ext": [None]}),
-                                   (2, {"pressure": [None], "ext": [None]})])
+                                   (1, {"pressure": [None], "ext": [0]}),
+                                   (2, {"pressure": [None], "ext": [None]}),
+                                   (3, {"pressure": [None], "ext": [0]}),
+                                   (4, {"pressure": [None], "ext": [None]})])
 
         # add two edges from 1 to 2 and 3 with different lengths
         self.graph.add_edges_from(
             [(0, 1,
               {"volume_flow": [None], "length": [1], "diameter": [1], "roughness": [0.001], "pressure_loss_zeta": [0]}),
-             (0, 2, {"volume_flow": [None], "length": [2], "diameter": [1], "roughness": [0.001],
-                     "pressure_loss_zeta": [0]})])
+             (1, 2, {"volume_flow": [None], "length": [50], "diameter": [1], "roughness": [0.001],
+                     "pressure_loss_zeta": [0]}),
+             (1, 3, {"volume_flow": [None], "length": [50], "diameter": [1], "roughness": [0.001],
+                     "pressure_loss_zeta": [0]}),
+             (3, 4, {"volume_flow": [None], "length": [50], "diameter": [1], "roughness": [0.001],
+                     "pressure_loss_zeta": [0]})
+             ])
 
     def debug_show_graph(self):
         labels = nx.get_node_attributes(self.graph, "pressure")
@@ -69,13 +76,11 @@ class FlowGraph:
 
     def equation_system(self, vec):
 
-        print(f"-----\nvec:{vec},unknowns:{self.unknowns}]")
+        print(f"vec:{vec},unknowns:{self.unknowns}]")
 
         # set unknowns
         for i in range(len(vec)):
             self.unknowns[i][0] = vec[i]
-
-        print(f"vec:{vec},unkowns:{self.unknowns}]")
 
         # eq contains the equation system
         eq = []
@@ -125,6 +130,7 @@ class FlowGraph:
             print(u)
             self.graph.nodes[v]["pressure"][0] = u["pressure"][0] - self.calculate_hyd_r(self.graph.edges[e]) * \
                                                  self.graph.edges[e]["volume_flow"][0] ** 2
+            stack.extend([e[1] for e in list(self.graph.out_edges(v))])
 
     def solve(self):
         self.gen_unknown_vector()
