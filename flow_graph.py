@@ -16,37 +16,46 @@ class FlowGraph:
         self.fluid_density = fluid_density
         self.fluid_dyn_viscosity = fluid_dyn_viscosity
 
-        self.graph = nx.DiGraph()
+        self._graph = nx.DiGraph()
 
         self.unknowns = []
         self.solution = None
 
-    def add_nodes(self, nodes):
+    def add_node(self, node_id, pressure, external_volume_inflow):
         """
-        adds nodes to the network
-        :param nodes: list of nodes to be added
+        adds node to network
+        :param node_id: int id of the node
+        :param pressure: pressure at the node, None if unknown
+        :param external_volume_inflow: external volume flow that flows into the network at this node, None if unknown
         :return: None
         """
-        self.graph.add_nodes_from(nodes)
+        self._graph.add_node(node_id, pressure=[pressure], ext=[external_volume_inflow])
 
-    def add_edges(self, edges):
+    def add_edge(self, from_node_id, to_node_id, volume_flow, length, diameter, roughness, pressure_loss_zeta):
         """
-        adds edges to the network
-        :param edges: list of edges to be added
+        adds edge to network
+        :param from_node_id: id of node u, the start of the edge
+        :param to_node_id: id of node v, the destination of the edge
+        :param volume_flow: volume flow in the edge, None if unknown
+        :param length: length of the edge
+        :param diameter: diameter of the edge
+        :param roughness: roughness of the edge
+        :param pressure_loss_zeta: zeta value of the edges pressure loss
         :return: None
         """
-        self.graph.add_edges_from(edges)
+        self._graph.add_edge(from_node_id, to_node_id, volume_flow=[volume_flow], length=[length], diameter=[diameter],
+                             roughness=[roughness], pressure_loss_zeta=[pressure_loss_zeta])
 
     def debug_show_graph(self):
         """
         shows a networkx debug view of the graph
         :return: None
         """
-        labels = nx.get_node_attributes(self.graph, "pressure")
-        pos = nx.spring_layout(self.graph)
-        nx.draw(self.graph, pos=pos, labels=labels)
-        edge_labels = nx.get_edge_attributes(self.graph, "volume_flow")
-        nx.draw_networkx_edge_labels(self.graph, pos=pos, edge_labels=edge_labels)
+        labels = nx.get_node_attributes(self._graph, "pressure")
+        pos = nx.spring_layout(self._graph)
+        nx.draw(self._graph, pos=pos, labels=labels)
+        edge_labels = nx.get_edge_attributes(self._graph, "volume_flow")
+        nx.draw_networkx_edge_labels(self._graph, pos=pos, edge_labels=edge_labels)
         plt.show()
         print(f"Solution:{self.solution}")
 
@@ -55,15 +64,15 @@ class FlowGraph:
         searches for node and edge attributes that are None and adds them to the unknown vector for solving later
         :return: None
         """
-        for key in self.graph.nodes.keys():
-            if self.graph.nodes[key]["ext"][0] is None:
-                self.unknowns.append(self.graph.nodes[key]["ext"])
-            if self.graph.nodes[key]["pressure"][0] is None:
-                self.unknowns.append(self.graph.nodes[key]["pressure"])
+        for key in self._graph.nodes.keys():
+            if self._graph.nodes[key]["ext"][0] is None:
+                self.unknowns.append(self._graph.nodes[key]["ext"])
+            if self._graph.nodes[key]["pressure"][0] is None:
+                self.unknowns.append(self._graph.nodes[key]["pressure"])
 
-        for key in self.graph.edges.keys():
-            if self.graph.edges[key]["volume_flow"][0] is None:
-                self.unknowns.append(self.graph.edges[key]["volume_flow"])
+        for key in self._graph.edges.keys():
+            if self._graph.edges[key]["volume_flow"][0] is None:
+                self.unknowns.append(self._graph.edges[key]["volume_flow"])
 
     def colbrook_white(self, lamb, reynold, roughness, diameter):
         """
@@ -110,20 +119,20 @@ class FlowGraph:
 
         # add conservation of mass equation for every node
         # in case of an incompressible flow the conservation of volume is true
-        for key in self.graph.nodes.keys():
-            node = self.graph.nodes[key]
-            out_edges = self.graph.out_edges(key)
-            in_edges = self.graph.in_edges(key)
+        for key in self._graph.nodes.keys():
+            node = self._graph.nodes[key]
+            out_edges = self._graph.out_edges(key)
+            in_edges = self._graph.in_edges(key)
 
-            mass_eq = node["ext"][0] - sum([self.graph.edges[edge]["volume_flow"][0] for edge in out_edges]) + sum(
-                [self.graph.edges[edge]["volume_flow"][0] for edge in in_edges])
+            mass_eq = node["ext"][0] - sum([self._graph.edges[edge]["volume_flow"][0] for edge in out_edges]) + sum(
+                [self._graph.edges[edge]["volume_flow"][0] for edge in in_edges])
             eq.append(mass_eq)
 
         # add volume flow pressure equations for every edge
-        for key in self.graph.edges.keys():
-            edge = self.graph.edges[key]
-            u = self.graph.nodes[key[0]]
-            v = self.graph.nodes[key[1]]
+        for key in self._graph.edges.keys():
+            edge = self._graph.edges[key]
+            u = self._graph.nodes[key[0]]
+            v = self._graph.nodes[key[1]]
 
             flow_eq = u["pressure"][0] - v["pressure"][0] - self.calculate_hyd_r(edge) * edge["volume_flow"][0] ** 2
             eq.append(flow_eq)
@@ -137,3 +146,6 @@ class FlowGraph:
         """
         self.gen_unknown_vector()
         self.solution = sc.optimize.root(self.equation_system, [1] * len(self.unknowns), method="lm")
+
+    def get_graph(self):
+        return self._graph
