@@ -1,0 +1,85 @@
+import unittest
+import component as cp
+
+
+class MyTestCase(unittest.TestCase):
+
+    def test_1(self):
+        # simple pipe
+        cg = cp.ComponentGraph()
+        a = cp.Pipe(1, 1, 0.001, 0)
+        cg.add_component(a)
+        cg.set_boundary_value(a.nodes[cp.Pipe.IN], 1, None)
+        cg.set_boundary_value(a.nodes[cp.Pipe.OUT], 0, None)
+        cg.flow_graph.solve()
+
+        self.assertAlmostEqual(cg.flow_graph.graph.edges[a.get_edge()]["volume_flow"][0],
+                               0.061079161899846066)
+
+    def test_2(self):
+        # long pipe
+        cg = cp.ComponentGraph()
+        a = cp.Pipe(10, 1, 0.001, 0)
+        cg.add_component(a)
+        cg.set_boundary_value(a.nodes[cp.Pipe.IN], 1, None)
+        cg.set_boundary_value(a.nodes[cp.Pipe.OUT], 0, None)
+        cg.flow_graph.solve()
+        self.assertAlmostEqual(cg.flow_graph.graph.edges[a.get_edge()]["volume_flow"][0],
+                               0.0082077327377784)
+
+    def test_3(self):
+        # two pipes in series
+        cg = cp.ComponentGraph()
+        a = cp.Pipe(1, 1, 0.001, 0)
+        b = cp.Pipe(1, 1, 0.001, 0)
+        cg.add_component(a)
+        cg.add_component(b)
+        cg.merge_nodes(a.nodes[cp.Pipe.OUT], b.nodes[cp.Pipe.IN])
+        cg.set_boundary_value(a.nodes[cp.Pipe.IN], 1, None)
+        cg.set_boundary_value(b.nodes[cp.Pipe.OUT], 0, None)
+        cg.flow_graph.solve()
+        self.assertAlmostEqual(cg.flow_graph.graph.edges[a.get_edge()]["volume_flow"][0],
+                               0.03571297952218517)
+        self.assertAlmostEqual(cg.flow_graph.graph.edges[b.get_edge()]["volume_flow"][0],
+                               0.03571297952218517)
+        self.assertAlmostEqual(cg.flow_graph.graph.nodes[a.nodes[cp.Pipe.OUT]]["pressure"][0], 0.5)
+
+    def test_4(self):
+        # two pipes in parallel
+        cg = cp.ComponentGraph()
+        a = cp.Pipe(1, 1, 0.001, 0)
+        b = cp.Pipe(1, 1, 0.001, 0)
+        cg.add_component(a)
+        cg.add_component(b)
+        cg.merge_nodes(a.nodes[cp.Pipe.IN], b.nodes[cp.Pipe.IN])
+        cg.set_boundary_value(a.nodes[cp.Pipe.IN], 1, None)
+        cg.set_boundary_value(a.nodes[cp.Pipe.OUT], 0, None)
+        cg.set_boundary_value(b.nodes[cp.Pipe.OUT], 0, None)
+        cg.flow_graph.solve()
+        self.assertAlmostEqual(cg.flow_graph.graph.edges[a.get_edge()]["volume_flow"][0],
+                               0.061079161899846066)
+        self.assertAlmostEqual(cg.flow_graph.graph.edges[b.get_edge()]["volume_flow"][0],
+                               0.061079161899846066)
+
+    def test_5(self):
+        # parallel and series pipes
+        cg = cp.ComponentGraph()
+        a = cp.Pipe(1, 1, 0.001, 0)
+        b = cp.Pipe(1, 1, 0.001, 0)
+        c = cp.Pipe(1, 1, 0.001, 0)
+        cg.add_component(a)
+        cg.add_component(b)
+        cg.add_component(c)
+        cg.merge_nodes(a.nodes[cp.Pipe.IN], b.nodes[cp.Pipe.IN])
+        cg.merge_nodes(b.nodes[cp.Pipe.OUT], c.nodes[cp.Pipe.IN])
+        cg.set_boundary_value(a.nodes[cp.Pipe.IN], 1, None)
+        cg.set_boundary_value(a.nodes[cp.Pipe.OUT], 0, None)
+        cg.set_boundary_value(c.nodes[cp.Pipe.OUT], 0, None)
+        cg.flow_graph.solve()
+        self.assertAlmostEqual(cg.flow_graph.graph.edges[a.get_edge()]["volume_flow"][0], 0.061079161899846066)
+        self.assertAlmostEqual(cg.flow_graph.graph.edges[b.get_edge()]["volume_flow"][0], 0.03571297952218517)
+        self.assertAlmostEqual(cg.flow_graph.graph.edges[c.get_edge()]["volume_flow"][0], 0.03571297952218517)
+
+
+if __name__ == '__main__':
+    unittest.main()
