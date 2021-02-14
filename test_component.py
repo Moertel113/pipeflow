@@ -80,6 +80,14 @@ class MyTestCase(unittest.TestCase):
         self.assertAlmostEqual(cg.flow_graph.graph.edges[b.get_edge()]["volume_flow"][0], 0.03571297952218517)
         self.assertAlmostEqual(cg.flow_graph.graph.edges[c.get_edge()]["volume_flow"][0], 0.03571297952218517)
 
+    def test_6(self):
+        cg = cp.ComponentGraph()
+        j = cp.TJunction(1)
+        cg.add_component(j)
+
+
+
+
 
 if __name__ == '__main__':
     unittest.main()

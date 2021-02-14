@@ -1,6 +1,5 @@
 import flow_graph
-import math
-from scipy import optimize
+import resistance_model
 import uuid
 import networkx as nx
 
@@ -65,51 +64,40 @@ class Pipe(Component):
         self.component_flow_graph.add_node(self.nodes[Pipe.OUT], pressure=None, external_volume_inflow=0)
 
         self.component_flow_graph.add_edge(self.nodes[Pipe.IN], self.nodes[Pipe.OUT], None,
-                                           HagenPoiseuilleModel(length, diameter, roughness, pressure_loss_zeta))
+                                           resistance_model.HagenPoiseuilleModel(length, diameter, roughness,
+                                                                                 pressure_loss_zeta, fluid_density,
+                                                                                 fluid_dyn_viscosity))
 
     def get_edge(self):
         return self.nodes[Pipe.IN], self.nodes[Pipe.OUT]
 
 
-class ResistanceModelInterface:
+class TJunction(Component):
+    TIN = 2
+    TOUT = 3
+    TBRANCH = 4
 
-    def calculate_r(self, volume_flow):
-        pass
-
-
-class HagenPoiseuilleModel(ResistanceModelInterface):
-
-    def __init__(self, length, diameter, roughness, pressure_loss_zeta):
-        self.length = length
+    def __init__(self, diameter):
+        super(TJunction, self).__init__()
         self.diameter = diameter
-        self.roughness = roughness
-        self.pressure_loss_zeta = pressure_loss_zeta
 
-    def _colbrook_white(self, lamb, reynold, roughness, diameter):
-        """
-        recursive coolbrook white formula to calculate lambda
-        :param lamb: friction factor
-        :param reynold: reynolds number of the fluid
-        :param roughness: roughness of the pipe
-        :param diameter: diameter of the pipe
-        :return:
-        """
-        return pow(lamb, -.5) + 2 * math.log10(1.51 / reynold / pow(lamb, .5) + roughness / 3.71 / diameter)
+        self.nodes[TJunction.TIN] = uuid.uuid4()
+        self.nodes[TJunction.TOUT] = uuid.uuid4()
+        self.nodes[TJunction.TBRANCH] = uuid.uuid4()
 
-    def calculate_r(self, volume_flow):
-        """
-        calculates the hydraulic resistance of an edge
-        :param volume_flow: volume_flow of edge
-        :return: hydraulic resistance
-        """
-        velocity = volume_flow / (4 * math.pi * (.5 * self.diameter) ** 2)
+        internal_node = uuid.uuid4()
 
-        reynold = abs((self.diameter * velocity) / fluid_dyn_viscosity)
+        self.component_flow_graph.add_node(internal_node, pressure=None, external_volume_inflow=0)
+        self.component_flow_graph.add_node(self.nodes[TJunction.TIN], pressure=None, external_volume_inflow=0)
+        self.component_flow_graph.add_node(self.nodes[TJunction.TOUT], pressure=None, external_volume_inflow=0)
+        self.component_flow_graph.add_node(self.nodes[TJunction.TBRANCH], pressure=None, external_volume_inflow=0)
 
-        # solve for lambda by optimizing coolbrook white
-        lamb = optimize.newton(self._colbrook_white, 0.001,
-                               args=(reynold, self.roughness, self.diameter * 1000))
-
-        hyd_r = (8 * fluid_density) / (math.pi ** 2 * self.diameter ** 4) * (
-                self.pressure_loss_zeta + (lamb * self.length) / self.diameter)
-        return hyd_r
+        self.component_flow_graph.add_edge(self.nodes[TJunction.TIN], internal_node, None,
+                                           resistance_model.TempTJunctionModel(self.diameter, 1, internal_node,
+                                                                               fluid_density, fluid_dyn_viscosity))
+        self.component_flow_graph.add_edge(self.nodes[TJunction.TOUT], internal_node, None,
+                                           resistance_model.TempTJunctionModel(self.diameter, 1, internal_node,
+                                                                               fluid_density, fluid_dyn_viscosity))
+        self.component_flow_graph.add_edge(self.nodes[TJunction.TBRANCH], internal_node, None,
+                                           resistance_model.TempTJunctionModel(self.diameter, 1, internal_node,
+                                                                               fluid_density, fluid_dyn_viscosity))
