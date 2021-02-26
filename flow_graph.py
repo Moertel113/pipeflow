@@ -108,7 +108,7 @@ class FlowGraph:
             v = self.graph.nodes[key[1]]
 
             flow_eq = u["pressure"][0] - v["pressure"][0] - edge["resistance_model"].calculate_r(
-                edge["volume_flow"][0]) * edge["volume_flow"][0] ** 2
+                u["pressure"][0] - v["pressure"][0], edge["volume_flow"][0]) * edge["volume_flow"][0] ** 2
             eq.append(flow_eq)
 
         return eq

@@ -50,18 +50,26 @@ class Component:
         self.nodes = dict()
 
 
-class Pipe(Component):
+class AbstractPipe(Component):
     IN = 0
     OUT = 1
 
-    def __init__(self, length, diameter, roughness, pressure_loss_zeta):
-        super(Pipe, self).__init__()
+    def __init__(self):
+        super(AbstractPipe, self).__init__()
 
         self.nodes[Pipe.IN] = uuid.uuid4()
         self.nodes[Pipe.OUT] = uuid.uuid4()
 
         self.component_flow_graph.add_node(self.nodes[Pipe.IN], pressure=None, external_volume_inflow=0)
         self.component_flow_graph.add_node(self.nodes[Pipe.OUT], pressure=None, external_volume_inflow=0)
+
+
+class Pipe(AbstractPipe):
+    IN = 0
+    OUT = 1
+
+    def __init__(self, length, diameter, roughness, pressure_loss_zeta):
+        super(Pipe, self).__init__()
 
         self.component_flow_graph.add_edge(self.nodes[Pipe.IN], self.nodes[Pipe.OUT], None,
                                            resistance_model.HagenPoiseuilleModel(length, diameter, roughness,
@@ -70,6 +78,19 @@ class Pipe(Component):
 
     def get_edge(self):
         return self.nodes[Pipe.IN], self.nodes[Pipe.OUT]
+
+
+class FlowController(AbstractPipe):
+
+    def __init__(self, desired_volume_flow):
+        super(FlowController, self).__init__()
+
+        self.component_flow_graph.add_edge(self.nodes[FlowController.IN], self.nodes[FlowController.OUT],
+                                           volume_flow=None,
+                                           resistance_model=resistance_model.FlowControlModel(desired_volume_flow))
+
+    def get_edge(self):
+        return self.nodes[FlowController.IN], self.nodes[FlowController.OUT]
 
 
 class TJunction(Component):
