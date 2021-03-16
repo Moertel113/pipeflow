@@ -1,4 +1,5 @@
 import tkinter as tk
+import math
 
 
 class NetworkCanvas(tk.Canvas):
@@ -28,9 +29,11 @@ class NetworkCanvas(tk.Canvas):
 
         self.canvas_components.append(OriginMarker(self))
 
-        self.canvas_components.append(Pipe(self))
+        self.canvas_components.append(Pipe(self, (0, 0)))
 
-        self.draw()
+    def add_component(self, floating_component):
+        floating_component.scale(self.current_scale)
+        self.canvas_components.append(floating_component)
 
     def draw(self):
         for component in self.canvas_components:
@@ -92,6 +95,8 @@ class CanvasComponent:
         self.pos = pos
         self.ids = []
 
+        self.draw()
+
     def draw(self):
         pass
 
@@ -102,10 +107,17 @@ class CanvasComponent:
 class FloatingComponent(CanvasComponent):
     pass
 
-    def move_to(self, x, y):
+    def scale(self, factor):
         for id in self.ids:
-            self.canvas.move(id, x - self.canvas.dragging_component_mark[0], y - self.canvas.dragging_component_mark[1])
-        self.pos = (x - self.canvas.dragging_component_mark[0], y - self.canvas.dragging_component_mark[1])
+            self.canvas.scale(id, self.pos[0], self.pos[1], factor, factor)
+
+    def set_pos(self, x, y):
+        for id in self.ids:
+            self.canvas.move(id, x, y)
+        self.pos = (x, y)
+
+    def move_to(self, x, y):
+        self.set_pos(x - self.canvas.dragging_component_mark[0], y - self.canvas.dragging_component_mark[1])
 
 
 class OriginMarker(CanvasComponent):
@@ -120,18 +132,42 @@ class OriginMarker(CanvasComponent):
 
 class Pipe(FloatingComponent):
 
-    def __init__(self, canvas):
-        super().__init__(canvas, (0, 0))
+    def __init__(self, canvas, pos):
+        super().__init__(canvas, pos)
 
     def draw(self):
-        x = self.pos[0]
-        y = self.pos[1]
-        self.ids.append(self.canvas.create_rectangle(x - 30, y - 20, x + 30, y + 20, fill="#fefefe"))
+        t = CoordTransform(self.pos, 1, 0)
         self.ids.append(
-            self.canvas.create_line(x - 20, 0, x + 20, 0, fill="#333333", arrow=tk.LAST, arrowshape=(8, 10, 3)))
+            self.canvas.create_polygon(*t.t(30, 20, 30, -20, -30, -20, -30, 20), fill="#fefefe", outline="#000000"))
+        self.ids.append(self.canvas.create_line(*t.t(-20, 0, 20, 0), fill="#333333"))
+        self.ids.append(self.canvas.create_line(*t.t(-20, 0, -15, +5), fill="#333333"))
+        self.ids.append(self.canvas.create_line(*t.t(-20, 0, -15, -5), fill="#333333"))
 
         def circle(x, y, r, **kwargs):
             return self.canvas.create_oval(x - r, y - r, x + r, y + r, **kwargs)
 
-        self.ids.append(circle(-30, 0, 3, fill="#992222"))
-        self.ids.append(circle(30, 0, 3, fill="#992222"))
+        self.ids.append(circle(*t.t(-30, 0), 3, fill="#992222"))
+        self.ids.append(circle(*t.t(30, 0), 3, fill="#992222"))
+
+
+class CoordTransform:
+
+    def __init__(self, translation, scale, rotation):
+        self.translation = translation
+        self.scale = scale
+        self.rotation = rotation
+
+    def t(self, *args):
+        transfomed_args = []
+        for i in range(0, len(args), 2):
+            x = args[i]
+            y = args[i + 1]
+            # x dimension
+            transfomed_args.append(
+                int(((x + self.translation[0]) * math.cos(self.rotation) - (y + self.translation[1]) * math.sin(
+                    self.rotation)) * self.scale))
+            # y dimension
+            transfomed_args.append(int(
+                ((x + self.translation[0]) * math.sin(self.rotation) + (y + self.translation[1]) * math.cos(
+                    self.rotation)) * self.scale))
+        return tuple(transfomed_args)
