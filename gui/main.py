@@ -81,8 +81,12 @@ class ComponentIcon(tk.Canvas):
         self.component_class = component_class
 
         self.configure(width=self.SIZE * SCALING, height=self.SIZE * SCALING, cursor="hand1")
-        c = self.component_class(self, (int(self.SIZE * SCALING * 0.5), int(self.SIZE * SCALING * 0.5)))
-        c.scale(SCALING * .4)
+        c = self.component_class(self, (0, 0))
+        # center canvas
+        scale_factor = self.canvasx(self.SIZE * SCALING) / max(c.get_dimensions())
+        self.scan_mark(0, 0)
+        self.scan_dragto(int(self.canvasx(self.SIZE * SCALING / 2)), int(self.canvasx(self.SIZE * SCALING / 2)), gain=1)
+        c.scale(scale_factor)
         self.pack()
 
 

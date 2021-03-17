@@ -7,7 +7,7 @@ class CanvasComponent:
         self.canvas = canvas
         self.ids = []
 
-    def intersects(self, x, y, size):
+    def intersects(self, x, y, size=0):
         return bool(set(self.ids).intersection(self.canvas.find_overlapping(x - size, y - size, x + size, y + size)))
 
     def get_ids(self):
@@ -18,85 +18,84 @@ class CanvasComponent:
             self.canvas.delete(id)
         self.canvas.canvas_components.remove(self)
 
+    def highlight(self):
+        for id in self.ids:
+            self.canvas.itemconfigure(id, width=2)
 
-class Edge(CanvasComponent):
+    def dehighlight(self):
+        for id in self.ids:
+            self.canvas.itemconfigure(id, width=1)
 
-    def __init__(self, canvas, node_a, node_b):
+    def get_bbox(self):
+        return self.canvas.bbox(*tuple(self.ids))
+
+    def get_dimensions(self):
+        bbox = self.get_bbox()
+        return (bbox[2] - bbox[0], bbox[3] - bbox[1])
+
+    def get_pos(self):
+        bbox = self.get_bbox()
+        return (bbox[2] - bbox[0]) / 2 + bbox[0], (bbox[3] - bbox[1]) / 2 + bbox[1]
+
+
+class SelectableComponent(CanvasComponent):
+
+    def __init__(self, canvas):
         super().__init__(canvas)
-        self.node_a = node_a
-        self.node_b = node_b
+        self.selected = False
 
-        self.node_a.set_edge(self)
-        self.node_b.set_edge(self)
+    def select(self):
+        if not self.selected:
+            self.highlight()
+            self.selected = True
 
-        self.ids.append(canvas.create_line(*(self.node_a.get_pos() + self.node_b.get_pos())))
-
-    def notify_movement(self):
-        self.canvas.coords(self.ids[0], *(self.node_a.get_pos() + self.node_b.get_pos()))
-
-    def delete(self):
-        super().delete()
-        self.node_a.set_edge(None)
-        self.node_b.set_edge(None)
-        self.canvas.edges.remove(self)
+    def deselect(self):
+        if self.selected:
+            self.dehighlight()
+            self.selected = False
 
 
-class FloatingComponent(CanvasComponent):
+class FloatingComponent(SelectableComponent):
 
     def __init__(self, canvas):
         super().__init__(canvas)
         self.sub_components = []
 
+        self.grab_mark = None
+        self.selected = False
+
+    def set_bindings(self):
+        for id in self.ids:
+            self.canvas.tag_bind(id, "<ButtonPress-1>", self.grab)
+            self.canvas.tag_bind(id, "<B1-Motion>", self.drag)
+
+    def grab(self, event):
+        self.grab_mark = (self.canvas.canvasx(event.x), self.canvas.canvasy(event.y))
+
+    def drag(self, event):
+        self.move_to(self.canvas.canvasx(event.x), self.canvas.canvasy(event.y))
+        self.grab_mark = (self.canvas.canvasx(event.x), self.canvas.canvasy(event.y))
+
     def scale(self, factor, position=(0, 0)):
         for id in self.ids:
             self.canvas.scale(id, position[0], position[1], factor, factor)
-
-    def get_pos(self):
-        bbox = self.canvas.bbox(*tuple(self.ids))
-        return (bbox[2] - bbox[0]) / 2 + bbox[0], (bbox[3] - bbox[1]) / 2 + bbox[1]
 
     def set_pos(self, x, y):
         for id in self.ids:
             self.canvas.move(id, x, y)
 
     def move_to(self, x, y):
-        self.set_pos(x - self.canvas.dragging_component_mark[0], y - self.canvas.dragging_component_mark[1])
+        self.set_pos(x - self.grab_mark[0], y - self.grab_mark[1])
 
     def add_subcomponent(self, component):
         self.ids += component.ids
         self.sub_components.append(component)
 
 
-class OriginMarker(CanvasComponent):
+class NetworkComponent(FloatingComponent):
 
-    def __init__(self, canvas):
+    def __init__(self, canvas, pos):
         super().__init__(canvas)
-
-        self.ids.append(self.canvas.create_line(-10, 0, 10, 0))
-        self.ids.append(self.canvas.create_line(0, -10, 0, 10))
-
-
-class Pipe(FloatingComponent):
-
-    def __init__(self, canvas, pos, scale=1):
-        super().__init__(canvas)
-        self.selected = False
-
-        t = CoordTransform(pos, scale, 0)
-
-        self.body = self.canvas.create_polygon(*t.t(30, 20, 30, -20, -30, -20, -30, 20), fill="#fefefe",
-                                               outline="#000000")
-
-        self.canvas.tag_bind(self.body, "<Button-1>", self.select)
-        self.canvas.tag_bind(self.body, "<Button-3>", self.on_delete)
-
-        self.ids.append(self.body)
-        self.ids.append(self.canvas.create_line(*t.t(-20, 0, 20, 0), fill="#333333"))
-        self.ids.append(self.canvas.create_line(*t.t(-20, 0, -15, +5), fill="#333333"))
-        self.ids.append(self.canvas.create_line(*t.t(-20, 0, -15, -5), fill="#333333"))
-
-        self.add_subcomponent(NodeHandle(canvas, t.t(-30, 0)))
-        self.add_subcomponent(NodeHandle(canvas, t.t(30, 0)))
 
     def on_delete(self, event):
         print(f"delete:{self.selected} | {self}")
@@ -108,23 +107,6 @@ class Pipe(FloatingComponent):
         for node in self.sub_components:
             if node.edge:
                 node.edge.delete()
-
-    def select(self, event):
-        print(f"select, was {self.selected} | {self.canvas.canvas_components}")
-        if not self.selected:
-            for component in self.canvas.canvas_components:
-                if isinstance(component, Pipe):
-                    component.deselect()
-            self.canvas.itemconfigure(self.body, width=2)
-            #self.canvas.focus_set()
-            self.canvas.focus(self.body)
-            self.selected = True
-
-    def deselect(self):
-        print(f"deselect")
-        if self.selected:
-            self.canvas.itemconfigure(self.body, width=1)
-            self.selected = False
 
     def move_to(self, x, y):
         for sc in self.sub_components:
@@ -154,6 +136,52 @@ class NodeHandle(FloatingComponent):
     def notify_movement(self):
         if self.edge:
             self.edge.notify_movement()
+
+
+class TwoNodeNetworkComponent(NetworkComponent):
+
+    def __init__(self, canvas, position):
+        super().__init__(canvas, position)
+
+        self.t = CoordTransform(position, 1, 0)
+        self.ids.append(self.canvas.create_polygon(*self.t.t(30, 20, 30, -20, -30, -20, -30, 20), fill="#fefefe",
+                                                   outline="#000000"))
+
+        self.set_bindings()
+
+        self.add_subcomponent(NodeHandle(canvas, self.t.t(-30, 0)))
+        self.add_subcomponent(NodeHandle(canvas, self.t.t(30, 0)))
+
+
+class Pipe(TwoNodeNetworkComponent):
+
+    def __init__(self, canvas, position):
+        super().__init__(canvas, position)
+        # add arrow
+        self.ids.append(self.canvas.create_line(*self.t.t(-20, 0, 20, 0), fill="#333333"))
+        self.ids.append(self.canvas.create_line(*self.t.t(-20, 0, -15, +5), fill="#333333"))
+        self.ids.append(self.canvas.create_line(*self.t.t(-20, 0, -15, -5), fill="#333333"))
+
+
+class Edge(SelectableComponent):
+
+    def __init__(self, canvas, node_a, node_b):
+        super().__init__(canvas)
+        self.node_a = node_a
+        self.node_b = node_b
+
+        self.node_a.set_edge(self)
+        self.node_b.set_edge(self)
+
+        self.ids.append(canvas.create_line(*(self.node_a.get_pos() + self.node_b.get_pos())))
+
+    def notify_movement(self):
+        self.canvas.coords(self.ids[0], *(self.node_a.get_pos() + self.node_b.get_pos()))
+
+    def delete(self):
+        super().delete()
+        self.node_a.set_edge(None)
+        self.node_b.set_edge(None)
 
 
 class ConnectTool(CanvasComponent):
@@ -216,3 +244,12 @@ class ConnectTool(CanvasComponent):
             self.node_a = None
             self.node_b = None
             self._hide()
+
+
+class OriginMarker(CanvasComponent):
+
+    def __init__(self, canvas):
+        super().__init__(canvas)
+
+        self.ids.append(self.canvas.create_line(-10, 0, 10, 0))
+        self.ids.append(self.canvas.create_line(0, -10, 0, 10))
