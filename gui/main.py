@@ -22,6 +22,8 @@ class Application(tk.Frame):
 
         self.pack()
 
+        self.network_canvas.reset_view()
+
 
 class DragAndDropManager:
 
@@ -70,7 +72,9 @@ class ControlPanel(tk.Frame):
         component_selector = tk.Frame(self)
 
         pipe_icon = ComponentIcon(self, gui.canvas_components.Pipe)
+        tee_pipe_icon = ComponentIcon(self, gui.canvas_components.TeePipe)
         dndmanager.add_dragable(pipe_icon)
+        dndmanager.add_dragable(tee_pipe_icon)
 
 
 class ComponentIcon(tk.Canvas):

@@ -163,6 +163,30 @@ class Pipe(TwoNodeNetworkComponent):
         self.ids.append(self.canvas.create_line(*self.t.t(-20, 0, -15, -5), fill="#333333"))
 
 
+class ThreeNodeNetworkComponent(NetworkComponent):
+
+    def __init__(self, canvas, position):
+        super().__init__(canvas, position)
+
+        self.t = CoordTransform(position, 1, 0)
+        self.ids.append(
+            self.canvas.create_polygon(*self.t.t(30, 20, 30, -20, -30, -20, -30, 20, -20, 20, -20, 30, 20, 30, 20, 20),
+                                       fill="#fefefe",
+                                       outline="#000000"))
+
+        self.set_bindings()
+
+        self.add_subcomponent(NodeHandle(canvas, self.t.t(-30, 0)))
+        self.add_subcomponent(NodeHandle(canvas, self.t.t(30, 0)))
+        self.add_subcomponent(NodeHandle(canvas, self.t.t(0, 30)))
+
+
+class TeePipe(ThreeNodeNetworkComponent):
+
+    def __init__(self, canvas, position):
+        super().__init__(canvas, position)
+
+
 class Edge(SelectableComponent):
 
     def __init__(self, canvas, node_a, node_b):

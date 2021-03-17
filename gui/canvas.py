@@ -1,12 +1,13 @@
 import tkinter as tk
 
 from gui.canvas_components import OriginMarker, ConnectTool
+import main
 
 DEBUG = True
 
 
 class NetworkCanvas(tk.Canvas):
-    DEFAULT_SCALE = 1
+    DEFAULT_SCALE = 1 * main.SCALING
     SCALE_STEP = .9
 
     def __init__(self, master):
@@ -19,7 +20,7 @@ class NetworkCanvas(tk.Canvas):
         self.bind("<Button-4>", self.zoom_in)
         self.bind("<Button-5>", self.zoom_out)
         self.bind("<Button-5>", self.zoom_out)
-        self.bind("<Control-h>", self.reset_view)
+        self.bind("<Control-h>", self.on_reset_view)
         self.bind("<Delete>", self.on_delete)
         self.bind("<BackSpace>", self.on_delete)
 
@@ -36,6 +37,8 @@ class NetworkCanvas(tk.Canvas):
         self.connect_tool = ConnectTool(self)
 
         self.canvas_statics.append(OriginMarker(self))
+
+        self.reset_view()
 
     def add_component(self, component_class, frame_x, frame_y):
         new_component = component_class(self, (0, 0))
@@ -70,31 +73,39 @@ class NetworkCanvas(tk.Canvas):
         if not self.lock_scanning:
             self.scan_dragto(event.x, event.y, gain=1)
 
+    def scale_by(self, x, y, factor):
+        """
+        scale by a relative factor
+        :param x: x coord of center of scaling
+        :param y: y coord of center of scaling
+        :param factor: relative factor
+        """
+        self.current_scale *= factor
+        self.scale("all", x, y, factor, factor)
+
+    def scale_to(self, x, y, factor):
+        """
+        scale to an absolute factor
+        :param x: x coord of center of scaling
+        :param y: y coord of center of scaling
+        :param factor: factor
+        """
+        relative_factor = factor / self.current_scale
+        self.scale_by(x, y, relative_factor)
+
     def zoom_in(self, event):
         x = self.canvasx(event.x)
         y = self.canvasy(event.y)
-
-        self.current_scale *= self.SCALE_STEP
-
-        self.scale('all', x, y, self.SCALE_STEP, self.SCALE_STEP)
+        self.scale_by(x, y, self.SCALE_STEP)
 
     def zoom_out(self, event):
         x = self.canvasx(event.x)
         y = self.canvasy(event.y)
-
-        self.current_scale /= self.SCALE_STEP
-
-        self.scale('all', x, y, 1 / self.SCALE_STEP, 1 / self.SCALE_STEP)
+        self.scale_by(x, y, 1 / self.SCALE_STEP)
 
     def wheel(self, event):
         # TODO implement macOS/Windows Zooming
         pass
-
-    def reset_view(self, event):
-        self.xview_moveto(0)
-        self.yview_moveto(0)
-        self.scale('all', 0, 0, self.DEFAULT_SCALE / self.current_scale, self.DEFAULT_SCALE / self.current_scale)
-        self.current_scale = self.DEFAULT_SCALE
 
     def on_delete(self, event):
         to_delete = set()
@@ -105,3 +116,15 @@ class NetworkCanvas(tk.Canvas):
 
         for component in to_delete:
             component.delete()
+
+    def on_reset_view(self, event):
+        self.reset_view()
+
+    def reset_view(self):
+        self.scale_to(int(self.canvasx(self.winfo_width() / 2)),
+                      int(self.canvasx(self.winfo_height() / 2)), self.DEFAULT_SCALE)
+        self.pack()
+        self.update()
+        self.scan_mark(0, 0)
+        print(self.winfo_width())
+        self.scan_dragto(int(self.canvasx(self.winfo_width() / 2)), int(self.canvasx(self.winfo_height() / 2)), gain=1)
