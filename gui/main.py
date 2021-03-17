@@ -2,6 +2,7 @@ import tkinter as tk
 from tkinter import ttk
 from tkinter import font as tkFont
 import canvas
+import gui.canvas_components
 
 SCALING = 4
 
@@ -52,13 +53,11 @@ class DragAndDropManager:
             x, y = root.winfo_pointerxy()
             target_widget = root.winfo_containing(x, y)
             if isinstance(target_widget, canvas.NetworkCanvas):
-                target_widget.add_component(event.widget.component_class(target_widget, (
-                    target_widget.canvasx(
-                        root.winfo_pointerx() - root.winfo_rootx()),
-                    target_widget.canvasy(
-                        root.winfo_pointery() - root.winfo_rooty()))))
-            self.draged_widget.destroy()
-            self.draged_widget = None
+                target_widget.add_component(event.widget.component_class,
+                                            root.winfo_pointerx() - root.winfo_rootx(),
+                                            root.winfo_pointery() - root.winfo_rooty())
+                self.draged_widget.destroy()
+                self.draged_widget = None
 
 
 class ControlPanel(tk.Frame):
@@ -70,7 +69,7 @@ class ControlPanel(tk.Frame):
 
         component_selector = tk.Frame(self)
 
-        pipe_icon = ComponentIcon(self, canvas.Pipe)
+        pipe_icon = ComponentIcon(self, gui.canvas_components.Pipe)
         dndmanager.add_dragable(pipe_icon)
 
 
@@ -83,7 +82,7 @@ class ComponentIcon(tk.Canvas):
 
         self.configure(width=self.SIZE * SCALING, height=self.SIZE * SCALING, cursor="hand1")
         c = self.component_class(self, (int(self.SIZE * SCALING * 0.5), int(self.SIZE * SCALING * 0.5)))
-        c.scale(SCALING*.4)
+        c.scale(SCALING * .4)
         self.pack()
 
 

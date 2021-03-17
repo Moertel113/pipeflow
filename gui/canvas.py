@@ -1,5 +1,8 @@
 import tkinter as tk
-import math
+
+from gui.canvas_components import FloatingComponent, OriginMarker, Pipe, ConnectTool
+
+DEBUG = True
 
 
 class NetworkCanvas(tk.Canvas):
@@ -26,18 +29,26 @@ class NetworkCanvas(tk.Canvas):
         self.dragging_component_mark = None
 
         self.canvas_components = []
+        self.edges = []
+
+        self.connect_tool = ConnectTool(self)
 
         self.canvas_components.append(OriginMarker(self))
 
         self.canvas_components.append(Pipe(self, (0, 0)))
 
-    def add_component(self, floating_component):
-        floating_component.scale(self.current_scale)
-        self.canvas_components.append(floating_component)
+    def debug(self, event):
+        # print(f"frame coords:{event.x}:{event.y}")
+        print(f"canvas coords:{self.canvasx(event.x)}:{self.canvasy(event.y)}")
 
-    def draw(self):
-        for component in self.canvas_components:
-            component.draw()
+    def add_component(self, component_class, frame_x, frame_y):
+        new_component = component_class(self, (0, 0))
+        new_component.scale(self.current_scale)
+        new_component.set_pos(self.canvasx(frame_x), self.canvasy(frame_y))
+        self.canvas_components.append(new_component)
+
+    def add_edge(self, edge):
+        self.edges.append(edge)
 
     def resize(self, event):
         self.config(width=event.width, height=event.height)
@@ -67,7 +78,7 @@ class NetworkCanvas(tk.Canvas):
 
         self.current_scale *= self.SCALE_STEP
 
-        self.scale('all', x, y, self.SCALE_STEP, self.SCALE_STEP)
+        self.scale('all', 0, 0, self.SCALE_STEP, self.SCALE_STEP)
 
     def zoom_out(self, event):
         x = self.canvasx(event.x)
@@ -75,7 +86,7 @@ class NetworkCanvas(tk.Canvas):
 
         self.current_scale /= self.SCALE_STEP
 
-        self.scale('all', x, y, 1 / self.SCALE_STEP, 1 / self.SCALE_STEP)
+        self.scale('all', 0, 0, 1 / self.SCALE_STEP, 1 / self.SCALE_STEP)
 
     def wheel(self, event):
         # TODO implement macOS/Windows Zooming
@@ -86,88 +97,3 @@ class NetworkCanvas(tk.Canvas):
         self.yview_moveto(0)
         self.scale('all', 0, 0, self.DEFAULT_SCALE / self.current_scale, self.DEFAULT_SCALE / self.current_scale)
         self.current_scale = self.DEFAULT_SCALE
-
-
-class CanvasComponent:
-
-    def __init__(self, canvas, pos):
-        self.canvas = canvas
-        self.pos = pos
-        self.ids = []
-
-        self.draw()
-
-    def draw(self):
-        pass
-
-    def intersects(self, x, y, size):
-        return bool(set(self.ids).intersection(self.canvas.find_overlapping(x - size, y - size, x + size, y + size)))
-
-
-class FloatingComponent(CanvasComponent):
-    pass
-
-    def scale(self, factor):
-        for id in self.ids:
-            self.canvas.scale(id, self.pos[0], self.pos[1], factor, factor)
-
-    def set_pos(self, x, y):
-        for id in self.ids:
-            self.canvas.move(id, x, y)
-        self.pos = (x, y)
-
-    def move_to(self, x, y):
-        self.set_pos(x - self.canvas.dragging_component_mark[0], y - self.canvas.dragging_component_mark[1])
-
-
-class OriginMarker(CanvasComponent):
-
-    def __init__(self, canvas):
-        super().__init__(canvas, (0, 0))
-
-    def draw(self):
-        self.ids.append(self.canvas.create_line(-10, 0, 10, 0))
-        self.ids.append(self.canvas.create_line(0, -10, 0, 10))
-
-
-class Pipe(FloatingComponent):
-
-    def __init__(self, canvas, pos):
-        super().__init__(canvas, pos)
-
-    def draw(self):
-        t = CoordTransform(self.pos, 1, 0)
-        self.ids.append(
-            self.canvas.create_polygon(*t.t(30, 20, 30, -20, -30, -20, -30, 20), fill="#fefefe", outline="#000000"))
-        self.ids.append(self.canvas.create_line(*t.t(-20, 0, 20, 0), fill="#333333"))
-        self.ids.append(self.canvas.create_line(*t.t(-20, 0, -15, +5), fill="#333333"))
-        self.ids.append(self.canvas.create_line(*t.t(-20, 0, -15, -5), fill="#333333"))
-
-        def circle(x, y, r, **kwargs):
-            return self.canvas.create_oval(x - r, y - r, x + r, y + r, **kwargs)
-
-        self.ids.append(circle(*t.t(-30, 0), 3, fill="#992222"))
-        self.ids.append(circle(*t.t(30, 0), 3, fill="#992222"))
-
-
-class CoordTransform:
-
-    def __init__(self, translation, scale, rotation):
-        self.translation = translation
-        self.scale = scale
-        self.rotation = rotation
-
-    def t(self, *args):
-        transfomed_args = []
-        for i in range(0, len(args), 2):
-            x = args[i]
-            y = args[i + 1]
-            # x dimension
-            transfomed_args.append(
-                int(((x + self.translation[0]) * math.cos(self.rotation) - (y + self.translation[1]) * math.sin(
-                    self.rotation)) * self.scale))
-            # y dimension
-            transfomed_args.append(int(
-                ((x + self.translation[0]) * math.sin(self.rotation) + (y + self.translation[1]) * math.cos(
-                    self.rotation)) * self.scale))
-        return tuple(transfomed_args)
