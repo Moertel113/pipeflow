@@ -35,8 +35,6 @@ class NetworkCanvas(tk.Canvas):
 
         self.canvas_components.append(OriginMarker(self))
 
-        self.canvas_components.append(Pipe(self, (0, 0)))
-
     def debug(self, event):
         # print(f"frame coords:{event.x}:{event.y}")
         print(f"canvas coords:{self.canvasx(event.x)}:{self.canvasy(event.y)}")

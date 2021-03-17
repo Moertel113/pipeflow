@@ -16,6 +16,7 @@ class CanvasComponent:
     def delete(self):
         for id in self.ids:
             self.canvas.delete(id)
+        self.canvas.canvas_components.remove(self)
 
 
 class Edge(CanvasComponent):
@@ -33,12 +34,10 @@ class Edge(CanvasComponent):
     def notify_movement(self):
         self.canvas.coords(self.ids[0], *(self.node_a.get_pos() + self.node_b.get_pos()))
 
-    def destroy(self):
+    def delete(self):
+        super().delete()
         self.node_a.set_edge(None)
         self.node_b.set_edge(None)
-
-        super().delete()
-
         self.canvas.edges.remove(self)
 
 
@@ -81,10 +80,17 @@ class Pipe(FloatingComponent):
 
     def __init__(self, canvas, pos, scale=1):
         super().__init__(canvas)
+        self.selected = False
 
         t = CoordTransform(pos, scale, 0)
-        self.ids.append(
-            self.canvas.create_polygon(*t.t(30, 20, 30, -20, -30, -20, -30, 20), fill="#fefefe", outline="#000000"))
+
+        self.body = self.canvas.create_polygon(*t.t(30, 20, 30, -20, -30, -20, -30, 20), fill="#fefefe",
+                                               outline="#000000")
+
+        self.canvas.tag_bind(self.body, "<Button-1>", self.select)
+        self.canvas.tag_bind(self.body, "<Button-3>", self.on_delete)
+
+        self.ids.append(self.body)
         self.ids.append(self.canvas.create_line(*t.t(-20, 0, 20, 0), fill="#333333"))
         self.ids.append(self.canvas.create_line(*t.t(-20, 0, -15, +5), fill="#333333"))
         self.ids.append(self.canvas.create_line(*t.t(-20, 0, -15, -5), fill="#333333"))
@@ -92,7 +98,33 @@ class Pipe(FloatingComponent):
         self.add_subcomponent(NodeHandle(canvas, t.t(-30, 0)))
         self.add_subcomponent(NodeHandle(canvas, t.t(30, 0)))
 
-        print(self.get_pos())
+    def on_delete(self, event):
+        print(f"delete:{self.selected} | {self}")
+        if self.selected:
+            self.delete()
+
+    def delete(self):
+        super().delete()
+        for node in self.sub_components:
+            if node.edge:
+                node.edge.delete()
+
+    def select(self, event):
+        print(f"select, was {self.selected} | {self.canvas.canvas_components}")
+        if not self.selected:
+            for component in self.canvas.canvas_components:
+                if isinstance(component, Pipe):
+                    component.deselect()
+            self.canvas.itemconfigure(self.body, width=2)
+            #self.canvas.focus_set()
+            self.canvas.focus(self.body)
+            self.selected = True
+
+    def deselect(self):
+        print(f"deselect")
+        if self.selected:
+            self.canvas.itemconfigure(self.body, width=1)
+            self.selected = False
 
     def move_to(self, x, y):
         for sc in self.sub_components:
@@ -114,7 +146,6 @@ class NodeHandle(FloatingComponent):
         self.ids.append(c)
 
     def on_click(self, event):
-        print("click")
         self.canvas.connect_tool.toggle(self)
 
     def set_edge(self, edge):
@@ -139,6 +170,7 @@ class ConnectTool(CanvasComponent):
         self.ids.append(self.line)
 
         self.canvas.bind("<Motion>", self.set_coords)
+        self.canvas.bind("<ButtonPress-3>", self.abort)
 
     def _hide(self):
         if not self.hidden:
@@ -159,10 +191,16 @@ class ConnectTool(CanvasComponent):
 
             self.canvas.coords(self.line, *(self.node_a.get_pos() + mouse_pos))
 
+    def abort(self, event):
+        self.node_a = None
+        self._hide()
+
     def toggle(self, node):
         if not self.node_a:
             # start new edge
             self.node_a = node
+            if self.node_a.edge:
+                self.node_a.edge.delete()
             return
         else:
             # do not allow an edge to itself
@@ -172,9 +210,7 @@ class ConnectTool(CanvasComponent):
             self.node_b = node
             # delete existing edges
             if self.node_b.edge:
-                self.node_b.edge.destroy()
-            if self.node_a.edge:
-                self.node_a.edge.destroy()
+                self.node_b.edge.delete()
             # add new edge
             self.canvas.add_edge(Edge(self.canvas, self.node_a, self.node_b))
             self.node_a = None
