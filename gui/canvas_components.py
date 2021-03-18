@@ -1,6 +1,3 @@
-from gui.helper import CoordTransform
-
-
 class CanvasComponent:
 
     def __init__(self, canvas):
@@ -96,29 +93,6 @@ class FloatingComponent(SelectableComponent):
         self.sub_components.append(component)
 
 
-class NetworkComponent(FloatingComponent):
-
-    def __init__(self, canvas, position, **kwargs):
-        super().__init__(canvas, **kwargs)
-        self.properties = dict()
-
-    def on_delete(self, event):
-        print(f"delete:{self.selected} | {self}")
-        if self.selected:
-            self.delete()
-
-    def delete(self):
-        super().delete()
-        for node in self.sub_components:
-            if node.edge:
-                node.edge.delete()
-
-    def move_to(self, x, y):
-        for sc in self.sub_components:
-            sc.notify_movement()
-        super().move_to(x, y)
-
-
 class NodeHandle(FloatingComponent):
 
     def __init__(self, canvas, pos):
@@ -141,65 +115,6 @@ class NodeHandle(FloatingComponent):
     def notify_movement(self):
         if self.edge:
             self.edge.notify_movement()
-
-
-class TwoNodeNetworkComponent(NetworkComponent):
-
-    def __init__(self, canvas, position, **kwargs):
-        super().__init__(canvas, position, **kwargs)
-
-        self.t = CoordTransform(position, 1, 0)
-        self.ids.append(self.canvas.create_polygon(*self.t.t(30, 20, 30, -20, -30, -20, -30, 20), fill="#f5f5f5",
-                                                   outline="#000000"))
-
-        self.set_bindings()
-
-        self.add_subcomponent(NodeHandle(canvas, self.t.t(-30, 0)))
-        self.add_subcomponent(NodeHandle(canvas, self.t.t(30, 0)))
-
-
-class Pipe(TwoNodeNetworkComponent):
-
-    def __init__(self, canvas, position, **kwargs):
-        super().__init__(canvas, position, **kwargs)
-
-        # add arrow
-        self.ids.append(self.canvas.create_line(*self.t.t(-20, 0, 20, 0), fill="#333333"))
-        self.ids.append(self.canvas.create_line(*self.t.t(-20, 0, -15, +5), fill="#333333"))
-        self.ids.append(self.canvas.create_line(*self.t.t(-20, 0, -15, -5), fill="#333333"))
-
-
-class ThreeNodeNetworkComponent(NetworkComponent):
-
-    def __init__(self, canvas, position, **kwargs):
-        super().__init__(canvas, position, **kwargs)
-
-        self.t = CoordTransform(position, 1, 0)
-        self.ids.append(
-            self.canvas.create_polygon(*self.t.t(30, 20, 30, -20, -30, -20, -30, 20, -20, 20, -20, 30, 20, 30, 20, 20),
-                                       fill="#f5f5f5",
-                                       outline="#000000"))
-
-        self.set_bindings()
-
-        self.add_subcomponent(NodeHandle(canvas, self.t.t(-30, 0)))
-        self.add_subcomponent(NodeHandle(canvas, self.t.t(30, 0)))
-        self.add_subcomponent(NodeHandle(canvas, self.t.t(0, 30)))
-
-
-class TeePipe(ThreeNodeNetworkComponent):
-
-    def __init__(self, canvas, position, **kwargs):
-        super().__init__(canvas, position, **kwargs)
-
-        # add arrows
-        self.ids.append(self.canvas.create_line(*self.t.t(-20, 0, 20, 0), fill="#333333"))
-        self.ids.append(self.canvas.create_line(*self.t.t(-20, 0, -15, +5), fill="#333333"))
-        self.ids.append(self.canvas.create_line(*self.t.t(-20, 0, -15, -5), fill="#333333"))
-
-        self.ids.append(self.canvas.create_line(*self.t.t(0, 20, 0, 5), fill="#333333"))
-        self.ids.append(self.canvas.create_line(*self.t.t(0, 5, -5, 10), fill="#333333"))
-        self.ids.append(self.canvas.create_line(*self.t.t(0, 5, 5, 10), fill="#333333"))
 
 
 class Edge(SelectableComponent):

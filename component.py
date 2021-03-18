@@ -60,8 +60,8 @@ class AbstractPipe(Component):
     def __init__(self):
         super(AbstractPipe, self).__init__()
 
-        self.nodes[Pipe.IN] = uuid.uuid4()
-        self.nodes[Pipe.OUT] = uuid.uuid4()
+        self.nodes[AbstractPipe.IN] = uuid.uuid4()
+        self.nodes[AbstractPipe.OUT] = uuid.uuid4()
 
         self.component_flow_graph.add_node(self.nodes[Pipe.IN], pressure=None, external_volume_inflow=0)
         self.component_flow_graph.add_node(self.nodes[Pipe.OUT], pressure=None, external_volume_inflow=0)
@@ -70,15 +70,13 @@ class AbstractPipe(Component):
         return self.nodes[AbstractPipe.IN], self.nodes[AbstractPipe.OUT]
 
     def get_results(self):
-        return {"pressure_in": self.component_flow_graph.graph.nodes[self.nodes[Pipe.IN]]["pressure"][0],
+        return {"pressure_in": self.component_flow_graph.get_pressure(self.nodes[Pipe.IN]),
                 "pressure_out": self.component_flow_graph.get_pressure(self.nodes[Pipe.OUT]),
                 "volume_flow": self.component_flow_graph.get_volume_flow(self.get_edge())
                 }
 
 
 class Pipe(AbstractPipe):
-    IN = 0
-    OUT = 1
 
     def __init__(self, length, diameter, roughness, pressure_loss_zeta):
         super(Pipe, self).__init__()
@@ -130,23 +128,33 @@ class TJunction(Component):
         self.nodes[TJunction.TOUT] = uuid.uuid4()
         self.nodes[TJunction.TBRANCH] = uuid.uuid4()
 
-        internal_node = uuid.uuid4()
+        self.internal_node = uuid.uuid4()
 
-        self.component_flow_graph.add_node(internal_node, pressure=None, external_volume_inflow=0)
+        self.component_flow_graph.add_node(self.internal_node, pressure=None, external_volume_inflow=0)
         self.component_flow_graph.add_node(self.nodes[TJunction.TIN], pressure=None, external_volume_inflow=0)
         self.component_flow_graph.add_node(self.nodes[TJunction.TOUT], pressure=None, external_volume_inflow=0)
         self.component_flow_graph.add_node(self.nodes[TJunction.TBRANCH], pressure=None, external_volume_inflow=0)
 
-        self.component_flow_graph.add_edge(self.nodes[TJunction.TIN], internal_node, None,
-                                           resistance_model.TempTJunctionModel(self.diameter, 1, internal_node,
+        self.component_flow_graph.add_edge(self.nodes[TJunction.TIN], self.internal_node, None,
+                                           resistance_model.TempTJunctionModel(self.diameter, 1, self.internal_node,
                                                                                fluid_density, fluid_dyn_viscosity))
-        self.component_flow_graph.add_edge(internal_node, self.nodes[TJunction.TOUT], None,
-                                           resistance_model.TempTJunctionModel(self.diameter, 1, internal_node,
+        self.component_flow_graph.add_edge(self.internal_node, self.nodes[TJunction.TOUT], None,
+                                           resistance_model.TempTJunctionModel(self.diameter, 1, self.internal_node,
                                                                                fluid_density, fluid_dyn_viscosity))
-        self.component_flow_graph.add_edge(self.nodes[TJunction.TBRANCH], internal_node, None,
-                                           resistance_model.TempTJunctionModel(self.diameter, 1, internal_node,
+        self.component_flow_graph.add_edge(self.nodes[TJunction.TBRANCH], self.internal_node, None,
+                                           resistance_model.TempTJunctionModel(self.diameter, 1, self.internal_node,
                                                                                fluid_density, fluid_dyn_viscosity))
 
     def get_properties(self):
         return {"name": self.__class__.__name__,
                 "diameter": self.diameter}
+
+    def get_results(self):
+        return {"pressure_in": self.component_flow_graph.get_pressure(self.nodes[TJunction.TIN]),
+                "pressure_out": self.component_flow_graph.get_pressure(self.nodes[TJunction.TOUT]),
+                "pressure_branch": self.component_flow_graph.get_pressure(self.nodes[TJunction.TBRANCH]),
+                "flow_in": self.component_flow_graph.get_volume_flow((self.nodes[TJunction.TIN], self.internal_node)),
+                "flow_out": self.component_flow_graph.get_volume_flow((self.internal_node, self.nodes[TJunction.TOUT])),
+                "flow_branch": self.component_flow_graph.get_volume_flow((self.nodes[TJunction.TBRANCH],
+                                                                          self.internal_node))
+                }
