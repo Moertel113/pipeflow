@@ -10,8 +10,8 @@ class NetworkCanvas(tk.Canvas):
     DEFAULT_SCALE = 1 * main.SCALING
     SCALE_STEP = .9
 
-    def __init__(self, master):
-        super().__init__(master)
+    def __init__(self, master, **kwargs):
+        super().__init__(master, kwargs)
 
         self.bind('<ButtonPress-1>', self.mouse_1)
         self.bind('<Shift-ButtonPress-1>', self.mouse_1_shift)
@@ -23,8 +23,6 @@ class NetworkCanvas(tk.Canvas):
         self.bind("<Control-h>", self.on_reset_view)
         self.bind("<Delete>", self.on_delete)
         self.bind("<BackSpace>", self.on_delete)
-
-        # self.bind("<Configure>", self.resize)
         self.focus_set()
 
         self.lock_scanning = False
@@ -37,8 +35,6 @@ class NetworkCanvas(tk.Canvas):
         self.connect_tool = ConnectTool(self)
 
         self.canvas_statics.append(OriginMarker(self))
-
-        self.reset_view()
 
     def add_component(self, component_class, frame_x, frame_y):
         new_component = component_class(self, (0, 0))
@@ -56,10 +52,12 @@ class NetworkCanvas(tk.Canvas):
         if not shift:
             for component in self.canvas_components:
                 component.deselect()
+                self.master.notify_selection(None)
         # check for clicking an object
         for component in self.canvas_components[::-1]:
             if component.intersects(self.canvasx(event.x), self.canvasy(event.y), size=2):
                 component.select()
+                self.master.notify_selection(component)
                 self.lock_scanning = True
                 return
         # the background is clicked, so prepare for scanning
@@ -123,8 +121,5 @@ class NetworkCanvas(tk.Canvas):
     def reset_view(self):
         self.scale_to(int(self.canvasx(self.winfo_width() / 2)),
                       int(self.canvasx(self.winfo_height() / 2)), self.DEFAULT_SCALE)
-        self.pack()
-        self.update()
         self.scan_mark(0, 0)
-        print(self.winfo_width())
-        self.scan_dragto(int(self.canvasx(self.winfo_width() / 2)), int(self.canvasx(self.winfo_height() / 2)), gain=1)
+        self.scan_dragto(int(self.canvasx(self.winfo_width() / 2)), int(self.canvasy(self.winfo_height() / 2)), gain=1)
