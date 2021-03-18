@@ -123,3 +123,9 @@ class FlowGraph:
 
     def get_graph(self):
         return self.graph
+
+    def get_pressure(self, node_id):
+        return self.graph.nodes[node_id]["pressure"][0]
+
+    def get_volume_flow(self, edge):
+        return self.graph.edges[edge]["volume_flow"][0]
