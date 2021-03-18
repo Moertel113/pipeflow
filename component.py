@@ -116,7 +116,7 @@ class TJunction(Component):
         self.component_flow_graph.add_edge(self.nodes[TJunction.TIN], internal_node, None,
                                            resistance_model.TempTJunctionModel(self.diameter, 1, internal_node,
                                                                                fluid_density, fluid_dyn_viscosity))
-        self.component_flow_graph.add_edge(self.nodes[TJunction.TOUT], internal_node, None,
+        self.component_flow_graph.add_edge(internal_node, self.nodes[TJunction.TOUT], None,
                                            resistance_model.TempTJunctionModel(self.diameter, 1, internal_node,
                                                                                fluid_density, fluid_dyn_viscosity))
         self.component_flow_graph.add_edge(self.nodes[TJunction.TBRANCH], internal_node, None,
