@@ -156,5 +156,5 @@ class TestComponentMethods(unittest.TestCase):
         self.assertEqual(a.get_results(),
                          {'pressure_in': 1, 'pressure_out': 0, 'volume_flow': 0.061079161899846066})
 
-    if __name__ == '__main__':
-        unittest.main()
+if __name__ == '__main__':
+    unittest.main()
