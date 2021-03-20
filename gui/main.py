@@ -4,6 +4,7 @@ from tkinter import font as tkFont
 import canvas
 import gui.canvas_components
 import gui.network_components
+import component
 
 SCALING = 4
 
@@ -15,13 +16,14 @@ class Application(tk.Frame):
 
         self.dndmanager = DragAndDropManager(self)
 
+        self.network_canvas = canvas.NetworkCanvas(self, height=5000, width=5000, bg="#fefefe")
+
         self.component_panel = ComponentPanel(self, self.dndmanager)
         self.component_panel.pack(side=tk.LEFT, fill=tk.Y, expand=False)
 
         self.control_panel = ControlPanel(self)
         self.control_panel.pack(side=tk.RIGHT, fill=tk.Y, expand=False)
 
-        self.network_canvas = canvas.NetworkCanvas(self, height=5000, width=5000, bg="#fefefe")
         self.network_canvas.pack(expand=True)
 
         self.pack()
@@ -30,6 +32,9 @@ class Application(tk.Frame):
 
     def notify_selection(self, selection):
         self.control_panel.set_selection(selection)
+
+    def calculate(self):
+        self.network_canvas.calculate()
 
 
 class DragAndDropManager:
@@ -78,13 +83,14 @@ class ComponentPanel(tk.Frame):
 
         component_selector = tk.Frame(self)
 
-        pipe_icon = ComponentIcon(self, gui.network_components.Pipe)
+        pipe_icon = ComponentIcon(self, gui.network_components.ZetaPipe)
         control_icon = ComponentIcon(self, gui.network_components.FlowController)
         tee_pipe_icon = ComponentIcon(self, gui.network_components.TeePipe)
+        pump_icon = ComponentIcon(self, gui.network_components.Pump)
 
         dndmanager.add_dragable(pipe_icon)
         dndmanager.add_dragable(control_icon)
-        dndmanager.add_dragable(tee_pipe_icon)
+        dndmanager.add_dragable(pump_icon)
 
         pipe_icon.pack(side=tk.TOP)
         tee_pipe_icon.pack(side=tk.TOP)
@@ -96,6 +102,7 @@ class ComponentIcon(tk.Canvas):
     def __init__(self, master, component_class):
         super().__init__(master)
         self.component_class = component_class
+        self.component_graph = component.ComponentGraph(1.2041, 1.825e-5)
 
         self.configure(width=self.SIZE * SCALING, height=self.SIZE * SCALING, cursor="hand1")
         c = self.component_class(self, (0, 0), disable=True)
@@ -126,6 +133,7 @@ class ControlPanel(tk.Frame):
         self.property_viewer.grid(column=0, row=1, padx=self.PADDING, pady=self.PADDING)
         self.result_viewer.grid(column=0, row=2, padx=self.PADDING, pady=self.PADDING)
         self.btn_calculate.grid(column=0, row=3, padx=self.PADDING, pady=self.PADDING, sticky=tk.EW + tk.S)
+        self.btn_calculate.bind("<Button-1>", lambda e: master.calculate())
 
     def set_selection(self, selection):
         if selection and isinstance(selection, gui.network_components.NetworkComponent):

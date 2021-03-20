@@ -1,4 +1,3 @@
-import math
 import scipy.optimize as optimize
 import networkx as nx
 import matplotlib.pyplot as plt
@@ -20,33 +19,6 @@ class FlowGraph:
 
         self.unknowns = []
         self.solution = None
-
-    def add_node(self, node_id, pressure, external_volume_inflow):
-        """
-        adds node to network
-        :param node_id: int id of the node
-        :param pressure: pressure at the node, None if unknown
-        :param external_volume_inflow: external volume flow that flows into the network at this node, None if unknown
-        :return: None
-        """
-        self.graph.add_node(node_id, pressure=[pressure], ext=[external_volume_inflow])
-
-    def set_node_pressure(self, node_id, pressure):
-        self.graph.nodes[node_id]["pressure"][0] = pressure
-
-    def set_node_external_volume_inflow(self, node_id, external_volume_inflow):
-        self.graph.nodes[node_id]["ext"][0] = external_volume_inflow
-
-    def add_edge(self, from_node_id, to_node_id, volume_flow, resistance_model):
-        """
-        adds edge to network
-        :param from_node_id: id of node u, the start of the edge
-        :param to_node_id: id of node v, the destination of the edge
-        :param volume_flow: volume flow in the edge, None if unknown
-        :param resistance_model: reference to resistance model interface
-        :return: None
-        """
-        self.graph.add_edge(from_node_id, to_node_id, volume_flow=[volume_flow], resistance_model=resistance_model)
 
     def debug_show_graph(self):
         """
@@ -124,8 +96,44 @@ class FlowGraph:
     def get_graph(self):
         return self.graph
 
-    def get_pressure(self, node_id):
+    def add_node(self, node_id, pressure, external_volume_inflow):
+        """
+        adds node to network
+        :param node_id: int id of the node
+        :param pressure: pressure at the node, None if unknown
+        :param external_volume_inflow: external volume flow that flows into the network at this node, None if unknown
+        :return: None
+        """
+        self.graph.add_node(node_id, pressure=[pressure], ext=[external_volume_inflow])
+
+    def remove_node(self, node_id):
+        self.graph.remove_node(node_id)
+
+    def set_node_pressure(self, node_id, pressure):
+        self.graph.nodes[node_id]["pressure"][0] = pressure
+
+    def get_node_pressure(self, node_id):
         return self.graph.nodes[node_id]["pressure"][0]
+
+    def set_node_external_volume_inflow(self, node_id, external_volume_inflow):
+        self.graph.nodes[node_id]["ext"][0] = external_volume_inflow
+
+    def get_external_volume_inflow(self, node_id):
+        return self.graph.nodes[node_id]["ext"][0]
+
+    def add_edge(self, from_node_id, to_node_id, volume_flow, resistance_model):
+        """
+        adds edge to network
+        :param from_node_id: id of node u, the start of the edge
+        :param to_node_id: id of node v, the destination of the edge
+        :param volume_flow: volume flow in the edge, None if unknown
+        :param resistance_model: reference to resistance model interface
+        :return: None
+        """
+        self.graph.add_edge(from_node_id, to_node_id, volume_flow=[volume_flow], resistance_model=resistance_model)
+
+    def remove_edge(self, from_node_id, to_node_id):
+        self.graph.remove_edge(from_node_id, to_node_id)
 
     def get_volume_flow(self, edge):
         return self.graph.edges[edge]["volume_flow"][0]

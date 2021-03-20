@@ -1,7 +1,7 @@
 import tkinter as tk
-
 from gui.canvas_components import OriginMarker, ConnectTool
 import main
+import component
 
 DEBUG = True
 
@@ -23,6 +23,7 @@ class NetworkCanvas(tk.Canvas):
         self.bind("<Control-h>", self.on_reset_view)
         self.bind("<Delete>", self.on_delete)
         self.bind("<BackSpace>", self.on_delete)
+        self.bind("<Enter>", self.on_enter)
         self.focus_set()
 
         self.lock_scanning = False
@@ -35,6 +36,8 @@ class NetworkCanvas(tk.Canvas):
         self.connect_tool = ConnectTool(self)
 
         self.canvas_statics.append(OriginMarker(self))
+
+        self.component_graph = component.ComponentGraph(1.2041, 1.825e-5)
 
     def add_component(self, component_class, frame_x, frame_y):
         new_component = component_class(self, (0, 0))
@@ -118,8 +121,15 @@ class NetworkCanvas(tk.Canvas):
     def on_reset_view(self, event):
         self.reset_view()
 
+    def on_enter(self, event):
+        self.focus_set()
+
     def reset_view(self):
         self.scale_to(int(self.canvasx(self.winfo_width() / 2)),
                       int(self.canvasx(self.winfo_height() / 2)), self.DEFAULT_SCALE)
         self.scan_mark(0, 0)
         self.scan_dragto(int(self.canvasx(self.winfo_width() / 2)), int(self.canvasy(self.winfo_height() / 2)), gain=1)
+
+    def calculate(self):
+        print("solving")
+        self.component_graph.solve()

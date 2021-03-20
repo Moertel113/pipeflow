@@ -95,9 +95,10 @@ class FloatingComponent(SelectableComponent):
 
 class NodeHandle(FloatingComponent):
 
-    def __init__(self, canvas, pos):
+    def __init__(self, canvas, node_id, pos):
         super().__init__(canvas, pos)
         self.edge = None
+        self.node_id = node_id
 
         def circle(x, y, r, **kwargs):
             return self.canvas.create_oval(x - r, y - r, x + r, y + r, **kwargs)
@@ -116,6 +117,9 @@ class NodeHandle(FloatingComponent):
         if self.edge:
             self.edge.notify_movement()
 
+    def get_node_id(self):
+        return self.node_id
+
 
 class Edge(SelectableComponent):
 
@@ -129,6 +133,8 @@ class Edge(SelectableComponent):
 
         self.ids.append(canvas.create_line(*(self.node_a.get_pos() + self.node_b.get_pos())))
 
+        self.canvas.component_graph.connect(node_a.get_node_id(), node_b.get_node_id())
+
     def notify_movement(self):
         self.canvas.coords(self.ids[0], *(self.node_a.get_pos() + self.node_b.get_pos()))
 
@@ -136,6 +142,7 @@ class Edge(SelectableComponent):
         super().delete()
         self.node_a.set_edge(None)
         self.node_b.set_edge(None)
+        self.canvas.component_graph.disconnect(self.node_a.get_node_id(), self.node_b.get_node_id())
 
 
 class ConnectTool(CanvasComponent):

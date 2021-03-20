@@ -1,94 +1,101 @@
 import flow_graph
 import resistance_model
 import uuid
-import networkx as nx
-
-fluid_density = 1e3
-fluid_dyn_viscosity = 1e-3
 
 
-class ComponentGraph:
+class ComponentGraph(flow_graph.FlowGraph):
 
-    def __init__(self):
-        self.flow_graph = flow_graph.FlowGraph(fluid_density, fluid_dyn_viscosity)
+    def __init__(self, fluid_density, fluid_dyn_viscosity):
+        super().__init__(fluid_density, fluid_dyn_viscosity)
         self.components = set()
 
-    def add_component(self, component):
-        self.components.add(component)
-        self.flow_graph.graph = nx.compose(self.flow_graph.graph, component.component_flow_graph.graph)
+    def connect(self, node_a, node_b):
+        self.add_edge(node_a, node_b, None, resistance_model.NoResistance())
 
-    def remove_component(self):
-        pass
+        def set_knowns(node):
+            for c in self.components:
+                if isinstance(c, Pump):
+                    if c.node == node:
+                        return
+            self.set_node_pressure(node, None)
+            self.set_node_external_volume_inflow(node, 0)
 
-    def merge_nodes(self, node_a, node_b):
-        if node_a is node_b:
-            raise IndexError("node a and node b should not be the same")
+        for node in node_a, node_b:
+            set_knowns(node)
 
-        self.flow_graph.graph = nx.contracted_nodes(self.flow_graph.graph, node_a, node_b)
-        # update node ids in components
-        for component in self.components:
-            if node_b in component.nodes.values():
-                kkey = None
-                for key in component.nodes.keys():
-                    kkey = key
-                    if component.nodes[key] == node_b:
-                        break
-                component.nodes[kkey] = node_a
+    def disconnect(self, node_a, node_b):
+        self.remove_edge(node_a, node_b)
 
-    def set_boundary_value(self, node_id, pressure, external_volume_inflow):
-        self.flow_graph.set_node_pressure(node_id, pressure)
-        self.flow_graph.set_node_external_volume_inflow(node_id, external_volume_inflow)
+        def set_knowns(node):
+            for c in self.components:
+                if isinstance(c, Pump):
+                    if c.node == node:
+                        return
+            self.set_node_pressure(node, 0)
+            self.set_node_external_volume_inflow(node, None)
 
-    def debug_show_graph(self):
-        self.flow_graph.debug_show_graph()
+        for node in node_a, node_b:
+            set_knowns(node)
 
 
 class Component:
 
-    def __init__(self):
-        self.component_flow_graph = flow_graph.FlowGraph(fluid_density, fluid_dyn_viscosity)
-        self.nodes = dict()
+    def __init__(self, component_graph):
+        self.component_graph = component_graph
+        self.component_graph.components.add(self)
 
     def get_properties(self):
         pass
 
 
 class AbstractPipe(Component):
-    IN = 0
-    OUT = 1
 
-    def __init__(self):
-        super(AbstractPipe, self).__init__()
+    def __init__(self, component_graph):
+        super().__init__(component_graph)
 
-        self.nodes[AbstractPipe.IN] = uuid.uuid4()
-        self.nodes[AbstractPipe.OUT] = uuid.uuid4()
+        self.inlet = uuid.uuid4()
+        self.outlet = uuid.uuid4()
 
-        self.component_flow_graph.add_node(self.nodes[Pipe.IN], pressure=None, external_volume_inflow=0)
-        self.component_flow_graph.add_node(self.nodes[Pipe.OUT], pressure=None, external_volume_inflow=0)
+        self.component_graph.add_node(self.inlet, pressure=0, external_volume_inflow=None)
+        self.component_graph.add_node(self.outlet, pressure=0, external_volume_inflow=None)
 
     def get_edge(self):
-        return self.nodes[AbstractPipe.IN], self.nodes[AbstractPipe.OUT]
+        return self.inlet, self.outlet
 
     def get_results(self):
-        return {"pressure_in": self.component_flow_graph.get_pressure(self.nodes[Pipe.IN]),
-                "pressure_out": self.component_flow_graph.get_pressure(self.nodes[Pipe.OUT]),
-                "volume_flow": self.component_flow_graph.get_volume_flow(self.get_edge())
+        return {"pressure_in": self.component_graph.get_node_pressure(self.inlet),
+                "pressure_out": self.component_graph.get_node_pressure(self.outlet),
+                "volume_flow": self.component_graph.get_volume_flow(self.get_edge())
                 }
 
 
-class Pipe(AbstractPipe):
+class ZetaPipe(AbstractPipe):
 
-    def __init__(self, length, diameter, roughness, pressure_loss_zeta):
-        super(Pipe, self).__init__()
+    def __init__(self, component_graph, zeta):
+        super().__init__(component_graph)
+        self.pressure_loss_zeta = zeta
+        self.resistance_model = resistance_model.ZetaModel(zeta, component_graph.fluid_density)
+
+        self.component_graph.add_edge(self.inlet, self.outlet, None, self.resistance_model)
+
+    def get_properties(self):
+        return {"name": self.__class__.__name__,
+                "zeta": self.pressure_loss_zeta}
+
+
+class HagenPoiseuillePipe(AbstractPipe):
+
+    def __init__(self, component_graph, length, diameter, roughness, zeta):
+        super().__init__(component_graph)
         self.length = length
         self.diameter = diameter
         self.roughness = roughness
-        self.pressure_loss_zeta = pressure_loss_zeta
+        self.zeta = zeta
         self.resistance_model = resistance_model.HagenPoiseuilleModel(length, diameter, roughness,
-                                                                      pressure_loss_zeta, fluid_density,
-                                                                      fluid_dyn_viscosity)
+                                                                      zeta, component_graph.fluid_density,
+                                                                      component_graph.fluid_dyn_viscosity)
 
-        self.component_flow_graph.add_edge(self.nodes[Pipe.IN], self.nodes[Pipe.OUT], None, self.resistance_model)
+        self.component_graph.add_edge(self.inlet, self.outlet, None, self.resistance_model)
 
     def get_properties(self):
         return {"name": self.__class__.__name__,
@@ -96,65 +103,95 @@ class Pipe(AbstractPipe):
                 "length": self.length,
                 "diameter": self.diameter,
                 "roughness": self.roughness,
-                "zeta": self.pressure_loss_zeta
+                "zeta": self.zeta
                 }
+
+
+def get_properties(self):
+    return {"name": self.__class__.__name__,
+            "resistance_model": self.resistance_model.__class__.__name__,
+            "length": self.length,
+            "diameter": self.diameter,
+            "roughness": self.roughness,
+            "zeta": self.zeta
+            }
 
 
 class FlowController(AbstractPipe):
 
-    def __init__(self, desired_volume_flow):
-        super(FlowController, self).__init__()
+    def __init__(self, component_graph, desired_volume_flow):
+        super().__init__(component_graph)
         self.desired_volume_flow = desired_volume_flow
 
-        self.component_flow_graph.add_edge(self.nodes[FlowController.IN], self.nodes[FlowController.OUT],
-                                           volume_flow=None,
-                                           resistance_model=resistance_model.FlowControlModel(desired_volume_flow))
+        self.component_graph.add_edge(self.inlet, self.outlet, volume_flow=None,
+                                      resistance_model=resistance_model.FlowControlModel(desired_volume_flow))
 
     def get_properties(self):
         return {"name": self.__class__.__name__,
                 "desired_flow": self.desired_volume_flow}
 
 
-class TJunction(Component):
-    TIN = 2
-    TOUT = 3
-    TBRANCH = 4
+class Pump(Component):
 
-    def __init__(self, diameter):
-        super(TJunction, self).__init__()
-        self.diameter = diameter
+    def __init__(self, component_graph, pressure):
+        super().__init__(component_graph)
+        self.pressure = pressure
 
-        self.nodes[TJunction.TIN] = uuid.uuid4()
-        self.nodes[TJunction.TOUT] = uuid.uuid4()
-        self.nodes[TJunction.TBRANCH] = uuid.uuid4()
+        self.node = uuid.uuid4()
 
-        self.internal_node = uuid.uuid4()
-
-        self.component_flow_graph.add_node(self.internal_node, pressure=None, external_volume_inflow=0)
-        self.component_flow_graph.add_node(self.nodes[TJunction.TIN], pressure=None, external_volume_inflow=0)
-        self.component_flow_graph.add_node(self.nodes[TJunction.TOUT], pressure=None, external_volume_inflow=0)
-        self.component_flow_graph.add_node(self.nodes[TJunction.TBRANCH], pressure=None, external_volume_inflow=0)
-
-        self.component_flow_graph.add_edge(self.nodes[TJunction.TIN], self.internal_node, None,
-                                           resistance_model.TempTJunctionModel(self.diameter, 1, self.internal_node,
-                                                                               fluid_density, fluid_dyn_viscosity))
-        self.component_flow_graph.add_edge(self.internal_node, self.nodes[TJunction.TOUT], None,
-                                           resistance_model.TempTJunctionModel(self.diameter, 1, self.internal_node,
-                                                                               fluid_density, fluid_dyn_viscosity))
-        self.component_flow_graph.add_edge(self.nodes[TJunction.TBRANCH], self.internal_node, None,
-                                           resistance_model.TempTJunctionModel(self.diameter, 1, self.internal_node,
-                                                                               fluid_density, fluid_dyn_viscosity))
+        self.component_graph.add_node(self.node, pressure=self.pressure, external_volume_inflow=None)
 
     def get_properties(self):
         return {"name": self.__class__.__name__,
-                "diameter": self.diameter}
+                "pressure": self.pressure}
 
     def get_results(self):
-        return {"pressure_in": self.component_flow_graph.get_pressure(self.nodes[TJunction.TIN]),
-                "pressure_out": self.component_flow_graph.get_pressure(self.nodes[TJunction.TOUT]),
-                "pressure_branch": self.component_flow_graph.get_pressure(self.nodes[TJunction.TBRANCH]),
-                "flow_in": self.component_flow_graph.get_volume_flow((self.nodes[TJunction.TIN], self.internal_node)),
-                "flow_out": self.component_flow_graph.get_volume_flow((self.internal_node, self.nodes[TJunction.TOUT])),
-                "flow_branch": self.component_flow_graph.get_volume_flow((self.nodes[TJunction.TBRANCH],
-                                                                          self.internal_node))
+        return {"volume_flow": self.component_graph.get_external_volume_inflow(self.node),
+                "pressure": self.component_graph.get_node_pressure(self.node)
+                }
+
+
+class TJunction(Component):
+
+    def __init__(self, component_graph):
+        super().__init__(component_graph)
+
+        self.inlet = uuid.uuid4()
+        self.outlet = uuid.uuid4()
+        self.branch = uuid.uuid4()
+
+        self.__internal = uuid.uuid4()
+
+        self.component_graph.add_node(self.__internal, pressure=None, external_volume_inflow=0)
+        self.component_graph.add_node(self.inlet, pressure=0, external_volume_inflow=None)
+        self.component_graph.add_node(self.outlet, pressure=0, external_volume_inflow=None)
+        self.component_graph.add_node(self.branch, pressure=0, external_volume_inflow=None)
+
+        self.component_graph.add_edge(self.inlet, self.__internal, None,
+                                      resistance_model.TempTJunctionModel(1, self.component_graph.fluid_density))
+        self.component_graph.add_edge(self.__internal, self.outlet, None,
+                                      resistance_model.TempTJunctionModel(1, self.component_graph.fluid_density))
+        self.component_graph.add_edge(self.branch, self.__internal, None,
+                                      resistance_model.TempTJunctionModel(1, self.component_graph.fluid_density))
+
+    def get_inlet_edge(self):
+        return self.inlet, self.__internal
+
+    def get_outlet_edge(self):
+        return self.__internal, self.outlet
+
+    def get_branch_edge(self):
+        return self.branch, self.__internal
+
+    def get_properties(self):
+        return {"name": self.__class__.__name__,
+                }
+
+    def get_results(self):
+        return {"pressure_in": self.component_graph.get_node_pressure(self.inlet),
+                "pressure_out": self.component_graph.get_node_pressure(self.outlet),
+                "pressure_branch": self.component_graph.get_node_pressure(self.branch),
+                "flow_in": self.component_graph.get_volume_flow((self.inlet, self.__internal)),
+                "flow_out": self.component_graph.get_volume_flow((self.__internal, self.outlet)),
+                "flow_branch": self.component_graph.get_volume_flow((self.branch, self.__internal))
                 }

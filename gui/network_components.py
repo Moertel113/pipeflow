@@ -33,6 +33,21 @@ class NetworkComponent(FloatingComponent):
         return self.component.get_results()
 
 
+class OneNodeNetworkComponent(NetworkComponent):
+
+    def __init__(self, canvas, position, **kwargs):
+        super().__init__(canvas, position, **kwargs)
+
+        self.t = CoordTransform(position, 1, 0)
+        self.ids.append(self.canvas.create_polygon(*self.t.t(20, 20, 20, -20, -20, -20, -20, 20), fill="#f5f5f5",
+                                                   outline="#000000"))
+
+        self.set_bindings()
+
+    def create_node_handles(self, component):
+        self.add_subcomponent(NodeHandle(self.canvas, component.node, self.t.t(20, 0)))
+
+
 class TwoNodeNetworkComponent(NetworkComponent):
 
     def __init__(self, canvas, position, **kwargs):
@@ -49,8 +64,9 @@ class TwoNodeNetworkComponent(NetworkComponent):
         self.ids.append(self.canvas.create_line(*self.t.t(-20, 0, -15, +5), fill="#333333"))
         self.ids.append(self.canvas.create_line(*self.t.t(-20, 0, -15, -5), fill="#333333"))
 
-        self.add_subcomponent(NodeHandle(canvas, self.t.t(-30, 0)))
-        self.add_subcomponent(NodeHandle(canvas, self.t.t(30, 0)))
+    def create_node_handles(self, component):
+        self.add_subcomponent(NodeHandle(self.canvas, component.inlet, self.t.t(30, 0)))
+        self.add_subcomponent(NodeHandle(self.canvas, component.outlet, self.t.t(-30, 0)))
 
 
 class ThreeNodeNetworkComponent(NetworkComponent):
@@ -66,17 +82,19 @@ class ThreeNodeNetworkComponent(NetworkComponent):
 
         self.set_bindings()
 
-        self.add_subcomponent(NodeHandle(canvas, self.t.t(-30, 0)))
-        self.add_subcomponent(NodeHandle(canvas, self.t.t(30, 0)))
-        self.add_subcomponent(NodeHandle(canvas, self.t.t(0, 30)))
+    def create_node_handles(self, component):
+        self.add_subcomponent(NodeHandle(self.canvas, component.outlet, self.t.t(-30, 0)))
+        self.add_subcomponent(NodeHandle(self.canvas, component.inlet, self.t.t(30, 0)))
+        self.add_subcomponent(NodeHandle(self.canvas, component.branch, self.t.t(0, 30)))
 
 
-class Pipe(TwoNodeNetworkComponent):
+class ZetaPipe(TwoNodeNetworkComponent):
 
     def __init__(self, canvas, position, **kwargs):
         super().__init__(canvas, position, **kwargs)
 
-        self.component = component.Pipe(1, 1, 0.001, 0)
+        self.component = component.ZetaPipe(canvas.component_graph, 1)
+        self.create_node_handles(self.component)
 
 
 class FlowController(TwoNodeNetworkComponent):
@@ -84,11 +102,21 @@ class FlowController(TwoNodeNetworkComponent):
     def __init__(self, canvas, position, **kwargs):
         super().__init__(canvas, position, **kwargs)
 
-        self.component = component.FlowController(1)
+        self.component = component.FlowController(canvas.component_graph, 1)
+        self.create_node_handles(self.component)
 
         # add symbol
         self.ids.append(self.canvas.create_oval(*self.t.t(-2, -2, 2, 2), fill="#333333"))
         self.ids.append(self.canvas.create_line(*self.t.t(-7, -10, 7, 10), fill="#333333"))
+
+
+class Pump(OneNodeNetworkComponent):
+
+    def __init__(self, canvas, position, **kwargs):
+        super().__init__(canvas, position, **kwargs)
+
+        self.component = component.Pump(canvas.component_graph, 1)
+        self.create_node_handles(self.component)
 
 
 class TeePipe(ThreeNodeNetworkComponent):
@@ -96,7 +124,8 @@ class TeePipe(ThreeNodeNetworkComponent):
     def __init__(self, canvas, position, **kwargs):
         super().__init__(canvas, position, **kwargs)
 
-        self.component = component.TJunction(1)
+        self.component = component.TJunction(canvas.component_graph)
+        self.create_node_handles(self.component)
 
         # add arrows
         self.ids.append(self.canvas.create_line(*self.t.t(-20, 0, 20, 0), fill="#333333"))
