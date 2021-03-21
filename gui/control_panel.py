@@ -61,8 +61,13 @@ class PropertyEditor(tk.Frame):
                                                         pady=self.padding, sticky=tk.NSEW)
 
         def on_return(event, property):
-            value = event.widget.get()
-            selection.set_propertie(property, value)
+            try:
+                value = float(event.widget.get())
+                selection.set_propertie(property, value)
+            except ValueError as e:
+                print(repr(e))
+                event.widget.delete(0, "end")
+                event.widget.insert(0, str(properties[property]))
 
         for property in properties:
             ttk.Label(self, text=property).grid(column=0,
@@ -101,7 +106,7 @@ class ResultsViewer(tk.Frame):
             ttk.Label(self, text=property).grid(column=0,
                                                 row=line, padx=self.padding, pady=self.padding, sticky=tk.NSEW)
             text = f"{properties[property]:10.4f}" if properties[property] is not None else "Unknown"
-            #text = properties[property]
+            # text = properties[property]
             ttk.Label(self, text=text).grid(column=1, row=line, padx=self.padding,
                                             pady=self.padding, sticky=tk.NSEW)
             line += 1
