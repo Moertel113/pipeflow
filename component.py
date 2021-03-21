@@ -146,7 +146,7 @@ class Pump(Component):
                 "pressure": self.pressure}
 
     def get_results(self):
-        return {"volume_flow": self.component_graph.get_external_volume_inflow(self.node),
+        return {"volume_flow": self.component_graph.get_node_external_volume_inflow(self.node),
                 "pressure": self.component_graph.get_node_pressure(self.node)
                 }
 

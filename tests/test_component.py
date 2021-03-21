@@ -141,7 +141,7 @@ class TestComponentTJunction(unittest.TestCase):
         a = cp.TJunction(cg)
         cg.set_node_pressure(a.branch, 0.1)
         cg.solve()
-        self.assertEqual((-0.10628286414641405, 0.1705963948258252),
+        self.assertEqual((-0.1062828644195442, 0.17059639480463903),
                          (cg.get_volume_flow(a.get_inlet_edge()), cg.get_volume_flow(a.get_outlet_edge())))
 
 
@@ -172,7 +172,8 @@ class TestComponentCombinations(unittest.TestCase):
         b = cp.ZetaPipe(cg, 1)
         cg.connect(a.outlet, b.inlet)
 
-        self.assertEqual((0, 0), (cg.get_external_volume_inflow(a.outlet), cg.get_external_volume_inflow(b.inlet)))
+        self.assertEqual((0, 0),
+                         (cg.get_node_external_volume_inflow(a.outlet), cg.get_node_external_volume_inflow(b.inlet)))
 
     def test_4(self):
         # disconnecting pipes
@@ -203,7 +204,41 @@ class TestComponentCombinations(unittest.TestCase):
         cg.disconnect(a.outlet, b.inlet)
 
         self.assertEqual((None, None),
-                         (cg.get_external_volume_inflow(a.outlet), cg.get_external_volume_inflow(b.inlet)))
+                         (cg.get_node_external_volume_inflow(a.outlet), cg.get_node_external_volume_inflow(b.inlet)))
+
+    def test_7(self):
+        # test solve
+        cg = cp.ComponentGraph(fluid_density, fluid_dyn_viscosity)
+        a = cp.Pump(cg, 1)
+        b = cp.ZetaPipe(cg, 1)
+        cg.connect(a.node, b.inlet)
+        cg.solve()
+
+        self.assertAlmostEqual(1.012, cg.get_volume_flow(b.get_edge()), places=3)
+
+    def test_8(self):
+        # test multiple solves
+        cg = cp.ComponentGraph(fluid_density, fluid_dyn_viscosity)
+        a = cp.Pump(cg, 1)
+        b = cp.ZetaPipe(cg, 1)
+        cg.connect(a.node, b.inlet)
+        cg.solve()
+        cg.solve()
+
+        self.assertAlmostEqual(1.012, cg.get_volume_flow(b.get_edge()), places=3)
+
+    def test_9(self):
+        # test multiple solves with changes
+        cg = cp.ComponentGraph(fluid_density, fluid_dyn_viscosity)
+        a = cp.Pump(cg, 1)
+        b = cp.ZetaPipe(cg, 1)
+        cg.connect(a.node, b.inlet)
+        cg.solve()
+        c = cp.ZetaPipe(cg, 1)
+        cg.connect(b.outlet, c.inlet)
+        cg.solve()
+
+        self.assertAlmostEqual(0.716, cg.get_volume_flow(b.get_edge()), places=3)
 
     # two pipes in series
     # test pump with pipe in series

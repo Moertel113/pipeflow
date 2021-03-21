@@ -2,6 +2,7 @@ import scipy.optimize as optimize
 import networkx as nx
 import matplotlib.pyplot as plt
 import scipy as sc
+import traceback
 
 
 class FlowGraph:
@@ -17,7 +18,7 @@ class FlowGraph:
 
         self.graph = nx.DiGraph()
 
-        self.unknowns = []
+        self.unknowns = dict()
         self.solution = None
 
     def debug_show_graph(self):
@@ -33,21 +34,6 @@ class FlowGraph:
         plt.show()
         print(f"Solution:{self.solution}")
 
-    def gen_unknown_vector(self):
-        """
-        searches for node and edge attributes that are None and adds them to the unknown vector for solving later
-        :return: None
-        """
-        for key in self.graph.nodes.keys():
-            if self.graph.nodes[key]["ext"][0] is None:
-                self.unknowns.append(self.graph.nodes[key]["ext"])
-            if self.graph.nodes[key]["pressure"][0] is None:
-                self.unknowns.append(self.graph.nodes[key]["pressure"])
-
-        for key in self.graph.edges.keys():
-            if self.graph.edges[key]["volume_flow"][0] is None:
-                self.unknowns.append(self.graph.edges[key]["volume_flow"])
-
     def equation_system(self, vec):
         """
         creates an equation system based on the physical properties of the pipe network
@@ -57,7 +43,7 @@ class FlowGraph:
 
         # set unknowns
         for i in range(len(vec)):
-            self.unknowns[i][0] = vec[i]
+            list(self.unknowns.values())[i][0] = vec[i]
 
         # eq contains the equation system
         eq = []
@@ -79,7 +65,7 @@ class FlowGraph:
             u = self.graph.nodes[key[0]]
             v = self.graph.nodes[key[1]]
 
-            flow_eq = u["pressure"][0] - v["pressure"][0] - edge["resistance_model"].calculate_r(
+            flow_eq = u["pressure"][0] - v["pressure"][0] - edge["resistance_model"][0].calculate_r(
                 u["pressure"][0] - v["pressure"][0], edge["volume_flow"][0]) * edge["volume_flow"][0] ** 2
             eq.append(flow_eq)
 
@@ -90,11 +76,26 @@ class FlowGraph:
         solves the equation system
         :return: None
         """
-        self.gen_unknown_vector()
-        self.solution = sc.optimize.root(self.equation_system, [1] * len(self.unknowns), method="lm")
+        try:
+            self.solution = sc.optimize.root(self.equation_system, [1] * len(self.unknowns), method="lm")
+        except TypeError as e:
+            print(f"Can not solve equation system\n unknown variables: {len(self.unknowns)}")
+            raise e
 
     def get_graph(self):
         return self.graph
+
+    # node methods
+
+    def __set_node_attribute(self, node_id, attribute, value):
+        # keep track of unknown values
+        if value is None:
+            self.unknowns[id(self.graph.nodes[node_id][attribute])] = self.graph.nodes[node_id][attribute]
+        else:
+            if id(self.graph.nodes[node_id][attribute]) in self.unknowns:
+                self.unknowns.pop(id(self.graph.nodes[node_id][attribute]))
+        # add attribute
+        self.graph.nodes[node_id][attribute][0] = value
 
     def add_node(self, node_id, pressure, external_volume_inflow):
         """
@@ -104,22 +105,44 @@ class FlowGraph:
         :param external_volume_inflow: external volume flow that flows into the network at this node, None if unknown
         :return: None
         """
-        self.graph.add_node(node_id, pressure=[pressure], ext=[external_volume_inflow])
+        # add node
+        self.graph.add_node(node_id, pressure=list([None]), ext=list([None]))
+        # set attributes
+        self.__set_node_attribute(node_id, "pressure", pressure)
+        self.__set_node_attribute(node_id, "ext", external_volume_inflow)
 
     def remove_node(self, node_id):
+        # remove from unknown vector
+        for attribute in self.graph.nodes[node_id]:
+            if id(self.graph.nodes[node_id][attribute]) in self.unknowns:
+                self.unknowns.pop(id(self.graph.nodes[node_id][attribute]))
+        # remove from graph
         self.graph.remove_node(node_id)
 
     def set_node_pressure(self, node_id, pressure):
-        self.graph.nodes[node_id]["pressure"][0] = pressure
+        self.__set_node_attribute(node_id, "pressure", pressure)
 
     def get_node_pressure(self, node_id):
         return self.graph.nodes[node_id]["pressure"][0]
 
     def set_node_external_volume_inflow(self, node_id, external_volume_inflow):
-        self.graph.nodes[node_id]["ext"][0] = external_volume_inflow
+        self.__set_node_attribute(node_id, "ext", external_volume_inflow)
 
-    def get_external_volume_inflow(self, node_id):
+    def get_node_external_volume_inflow(self, node_id):
         return self.graph.nodes[node_id]["ext"][0]
+
+    # edge methods
+
+    def __set_edge_attribute(self, from_node_id, to_node_id, attribute, value):
+        # keep track of unknown values
+        if value is None:
+            self.unknowns[id(self.graph.edges[from_node_id, to_node_id][attribute])] = \
+            self.graph.edges[from_node_id, to_node_id][attribute]
+        else:
+            if id(self.graph.edges[from_node_id, to_node_id][attribute]) in self.unknowns:
+                self.unknowns.pop(id(self.graph.edges[from_node_id, to_node_id][attribute]))
+        # add attribute
+        self.graph.edges[from_node_id, to_node_id][attribute][0] = value
 
     def add_edge(self, from_node_id, to_node_id, volume_flow, resistance_model):
         """
@@ -128,11 +151,18 @@ class FlowGraph:
         :param to_node_id: id of node v, the destination of the edge
         :param volume_flow: volume flow in the edge, None if unknown
         :param resistance_model: reference to resistance model interface
-        :return: None
+        :return: Noneremove
         """
-        self.graph.add_edge(from_node_id, to_node_id, volume_flow=[volume_flow], resistance_model=resistance_model)
+        self.graph.add_edge(from_node_id, to_node_id, volume_flow=list([None]), resistance_model=list([None]))
+
+        self.__set_edge_attribute(from_node_id, to_node_id, "volume_flow", volume_flow)
+        self.__set_edge_attribute(from_node_id, to_node_id, "resistance_model", resistance_model)
 
     def remove_edge(self, from_node_id, to_node_id):
+        # remove from unknown vector
+        for attribute in self.graph.edges[from_node_id, to_node_id]:
+            if id(self.graph.edges[from_node_id, to_node_id][attribute]) in self.unknowns:
+                self.unknowns.pop(id(self.graph.edges[from_node_id, to_node_id][attribute]))
         self.graph.remove_edge(from_node_id, to_node_id)
 
     def get_volume_flow(self, edge):
