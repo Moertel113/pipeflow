@@ -4,14 +4,18 @@ import math
 
 class ResistanceModelInterface:
 
+    def __init__(self, properties):
+        self.properties = properties
+
     def calculate_r(self, pressure_difference, volume_flow):
         pass
 
 
 class ZetaModel(ResistanceModelInterface):
 
-    def __init__(self, zeta, fluid_density):
-        self.zeta = zeta
+    def __init__(self, properties, fluid_density):
+        super(ZetaModel, self).__init__(properties)
+        self.properties = properties
         self.fluid_density = fluid_density
 
     def calculate_r(self, pressure_difference, volume_flow):
@@ -21,18 +25,15 @@ class ZetaModel(ResistanceModelInterface):
         :param volume_flow:
         :return: hydraulic resistance
         """
-        return (8 * self.fluid_density * self.zeta) / (math.pi ** 2)
+        return (8 * self.fluid_density * self.properties["zeta"]) / (math.pi ** 2)
 
 
 class HagenPoiseuilleModel(ResistanceModelInterface):
     # transition region of laminar to turbulent flow
     RE_KRIT = 3000
 
-    def __init__(self, length, diameter, roughness, zeta, fluid_density, fluid_dyn_viscosity):
-        self.length = length
-        self.diameter = diameter
-        self.roughness = roughness
-        self.pressure_loss_zeta = zeta
+    def __init__(self, properties, fluid_density, fluid_dyn_viscosity):
+        super(HagenPoiseuilleModel, self).__init__(properties)
         self.fluid_density = fluid_density
         self.fluid_dyn_viscosity = fluid_dyn_viscosity
 
@@ -42,9 +43,9 @@ class HagenPoiseuilleModel(ResistanceModelInterface):
         :param volume_flow: volume_flow
         :return: lambda
         """
-        v = (4 * volume_flow) / (math.pi * self.diameter ** 2)
-        reynold = v * self.diameter / self.fluid_dyn_viscosity
-        relative_roughness = self.diameter / self.roughness
+        v = (4 * volume_flow) / (math.pi * self.properties["diameter"] ** 2)
+        reynold = v * self.properties["diameter"] / self.fluid_dyn_viscosity
+        relative_roughness = self.properties["diameter"] / self.properties["roughness"]
 
         def laminar_lambda(reynolds):
             """
@@ -88,13 +89,14 @@ class HagenPoiseuilleModel(ResistanceModelInterface):
         :return: hydraulic resistance
         """
         hyd_r = (8 * self.fluid_density) / (math.pi ** 2) * (
-                self.pressure_loss_zeta + self._calculate_lambda(volume_flow) * (self.length / self.diameter ** 5))
+                self.properties["zeta"] + self._calculate_lambda(volume_flow) * (
+                self.properties["length"] / self.properties["diameter"] ** 5))
         return hyd_r
 
 
 class FlowControlModel(ResistanceModelInterface):
-    def __init__(self, desired_volume_flow):
-        self.desired_volume_flow = desired_volume_flow
+    def __init__(self, properties):
+        super(FlowControlModel, self).__init__(properties)
 
     def calculate_r(self, pressure_difference, volume_flow):
         """
@@ -103,7 +105,7 @@ class FlowControlModel(ResistanceModelInterface):
         :param volume_flow:
         :return:
         """
-        r = pressure_difference / (self.desired_volume_flow ** 2)
+        r = pressure_difference / (self.properties["volume_flow"] ** 2)
         # the resistance must be positive, the flow control can not increase pressure like a pump
         if r >= 0:
             return r
@@ -112,12 +114,12 @@ class FlowControlModel(ResistanceModelInterface):
 
 
 class TempTJunctionModel(ResistanceModelInterface):
-    def __init__(self, zeta, fluid_density):
-        self.zeta = zeta
+    def __init__(self, properties, fluid_density):
+        super(TempTJunctionModel, self).__init__(properties)
         self.fluid_density = fluid_density
 
     def calculate_r(self, pressure_difference, volume_flow):
-        return ZetaModel(self.zeta, self.fluid_density).calculate_r(pressure_difference, volume_flow)
+        return ZetaModel(self.properties, self.fluid_density).calculate_r(pressure_difference, volume_flow)
 
 
 class NoResistance(ResistanceModelInterface):

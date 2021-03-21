@@ -32,6 +32,12 @@ class NetworkComponent(FloatingComponent):
     def get_results(self):
         return self.component.get_results()
 
+    def get_type(self):
+        return self.component.get_type()
+
+    def set_propertie(self, property, value):
+        self.component.set_property(property, value)
+
 
 class OneNodeNetworkComponent(NetworkComponent):
 

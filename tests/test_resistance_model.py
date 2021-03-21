@@ -9,13 +9,13 @@ fluid_dyn_viscosity_air = 1.825e-5
 class TestZetaModel(unittest.TestCase):
 
     def test_1(self):
-        model = resistance_model.ZetaModel(1, fluid_density_air)
+        model = resistance_model.ZetaModel({"zeta": 1}, fluid_density_air)
 
         self.assertEqual(0.9760066977899113, model.calculate_r(1, 1))
 
     def test_2(self):
-        model_a = resistance_model.ZetaModel(1, fluid_density_air)
-        model_b = resistance_model.ZetaModel(2, fluid_density_air)
+        model_a = resistance_model.ZetaModel({"zeta": 1}, fluid_density_air)
+        model_b = resistance_model.ZetaModel({"zeta": 2}, fluid_density_air)
 
         self.assertEqual(model_a.calculate_r(1, 1) * 2, model_b.calculate_r(1, 1))
 
@@ -23,9 +23,10 @@ class TestZetaModel(unittest.TestCase):
 class TestHagenPoisseuilleModel(unittest.TestCase):
 
     def lambda_test(self, length, diameter, roughness, volume_flow, debug=False):
-        model = resistance_model.HagenPoiseuilleModel(length, diameter, roughness, 0,
-                                                      fluid_density=fluid_density_air,
-                                                      fluid_dyn_viscosity=fluid_dyn_viscosity_air)
+        model = resistance_model.HagenPoiseuilleModel(
+            {"length": length, "diameter": diameter, "roughness": roughness, "zeta": 0},
+            fluid_density=fluid_density_air,
+            fluid_dyn_viscosity=fluid_dyn_viscosity_air)
         if debug:
             print(
                 f"Re:{(4 * volume_flow) / (math.pi * diameter ** 2) * diameter / fluid_dyn_viscosity_air}, d/k: {diameter / roughness}")
@@ -53,17 +54,17 @@ class TestHagenPoisseuilleModel(unittest.TestCase):
 
     def test_1(self):
         # default pipe
-        model = resistance_model.HagenPoiseuilleModel(length=1, diameter=1, roughness=0.001, zeta=0,
+        model = resistance_model.HagenPoiseuilleModel({"length": 1, "diameter": 1, "roughness": 0.001, "zeta": 0},
                                                       fluid_density=fluid_density_air,
                                                       fluid_dyn_viscosity=fluid_dyn_viscosity_air)
         self.assertAlmostEqual(0.022, model.calculate_r(pressure_difference=0.1, volume_flow=1), places=3)
 
     def test_2(self):
         # double length
-        model_a = resistance_model.HagenPoiseuilleModel(length=1, diameter=1, roughness=0.001, zeta=0,
+        model_a = resistance_model.HagenPoiseuilleModel({"length": 1, "diameter": 1, "roughness": 0.001, "zeta": 0},
                                                         fluid_density=fluid_density_air,
                                                         fluid_dyn_viscosity=fluid_dyn_viscosity_air)
-        model_b = resistance_model.HagenPoiseuilleModel(length=2, diameter=1, roughness=0.001, zeta=0,
+        model_b = resistance_model.HagenPoiseuilleModel({"length": 2, "diameter": 1, "roughness": 0.001, "zeta": 0},
                                                         fluid_density=fluid_density_air,
                                                         fluid_dyn_viscosity=fluid_dyn_viscosity_air)
         # the resistance should double
@@ -72,10 +73,10 @@ class TestHagenPoisseuilleModel(unittest.TestCase):
 
     def test_3(self):
         # double diameter
-        model_a = resistance_model.HagenPoiseuilleModel(length=1, diameter=1, roughness=0.001, zeta=0,
+        model_a = resistance_model.HagenPoiseuilleModel({"length": 1, "diameter": 1, "roughness": 0.001, "zeta": 0},
                                                         fluid_density=fluid_density_air,
                                                         fluid_dyn_viscosity=fluid_dyn_viscosity_air)
-        model_b = resistance_model.HagenPoiseuilleModel(length=1, diameter=2, roughness=0.001, zeta=0,
+        model_b = resistance_model.HagenPoiseuilleModel({"length": 1, "diameter": 2, "roughness": 0.001, "zeta": 0},
                                                         fluid_density=fluid_density_air,
                                                         fluid_dyn_viscosity=fluid_dyn_viscosity_air)
         # the resistance should decrease
@@ -83,11 +84,11 @@ class TestHagenPoisseuilleModel(unittest.TestCase):
                            model_b.calculate_r(pressure_difference=1, volume_flow=1))
 
     def test_4(self):
-        # higher roughness
-        model_a = resistance_model.HagenPoiseuilleModel(length=1, diameter=1, roughness=0.001, zeta=0,
+        # lower roughness
+        model_a = resistance_model.HagenPoiseuilleModel({"length": 1, "diameter": 1, "roughness": 0.001, "zeta": 0},
                                                         fluid_density=fluid_density_air,
                                                         fluid_dyn_viscosity=fluid_dyn_viscosity_air)
-        model_b = resistance_model.HagenPoiseuilleModel(length=1, diameter=1, roughness=0.0001, zeta=0,
+        model_b = resistance_model.HagenPoiseuilleModel({"length": 1, "diameter": 1, "roughness": 0.0001, "zeta": 0},
                                                         fluid_density=fluid_density_air,
                                                         fluid_dyn_viscosity=fluid_dyn_viscosity_air)
         # the resistance should decrease

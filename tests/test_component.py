@@ -1,6 +1,5 @@
 import unittest
 import component as cp
-import math
 
 fluid_density = 1.2041
 fluid_dyn_viscosity = 1.825e-5
@@ -27,6 +26,19 @@ class TestComponentsZetaPipe(unittest.TestCase):
         cg.solve()
 
         self.assertGreater(cg.get_volume_flow(a.get_edge()), cg.get_volume_flow(b.get_edge()))
+
+    def test_3(self):
+        # change zeta
+        cg = cp.ComponentGraph(fluid_density, fluid_dyn_viscosity)
+        a = cp.ZetaPipe(cg, zeta=1)
+        cg.set_node_pressure(a.inlet, 0.1)
+        cg.solve()
+        before = cg.get_volume_flow(a.get_edge())
+        a.set_property("zeta", 2)
+        cg.solve()
+        after = cg.get_volume_flow(a.get_edge())
+
+        self.assertGreater(before, after)
 
 
 class TestComponentsHagenPoiseuillePipe(unittest.TestCase):
@@ -247,7 +259,6 @@ class TestComponentCombinations(unittest.TestCase):
     # minimal test of volume controller
     # pipe and flow controller in series
     # pipe and flow controller in series but the desired volume flow is not achievable
-    pass
 
 
 if __name__ == '__main__':

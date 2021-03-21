@@ -7,11 +7,11 @@ DEBUG = True
 
 
 class NetworkCanvas(tk.Canvas):
-    DEFAULT_SCALE = 1 * main.SCALING
     SCALE_STEP = .9
 
     def __init__(self, master, **kwargs):
         super().__init__(master, kwargs)
+        self.default_scale = 1 * master.scaling
 
         self.bind('<ButtonPress-1>', self.mouse_1)
         self.bind('<Shift-ButtonPress-1>', self.mouse_1_shift)
@@ -126,7 +126,7 @@ class NetworkCanvas(tk.Canvas):
 
     def reset_view(self):
         self.scale_to(int(self.canvasx(self.winfo_width() / 2)),
-                      int(self.canvasx(self.winfo_height() / 2)), self.DEFAULT_SCALE)
+                      int(self.canvasx(self.winfo_height() / 2)), self.default_scale)
         self.scan_mark(0, 0)
         self.scan_dragto(int(self.canvasx(self.winfo_width() / 2)), int(self.canvasy(self.winfo_height() / 2)), gain=1)
 
