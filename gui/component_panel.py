@@ -15,17 +15,20 @@ class ComponentPanel(tk.Frame):
 
         component_selector = tk.Frame(self)
 
-        pipe_icon = ComponentIcon(self, gui.network_components.ZetaPipe)
+        zeta_pipe_icon = ComponentIcon(self, gui.network_components.ZetaPipe)
+        hg_pipe_icon = ComponentIcon(self, gui.network_components.HagenPoiseuillePipe)
         control_icon = ComponentIcon(self, gui.network_components.FlowController)
         tee_pipe_icon = ComponentIcon(self, gui.network_components.TeePipe)
         pump_icon = ComponentIcon(self, gui.network_components.Pump)
 
-        dndmanager.add_dragable(pipe_icon)
+        dndmanager.add_dragable(zeta_pipe_icon)
+        dndmanager.add_dragable(hg_pipe_icon)
         dndmanager.add_dragable(control_icon)
         dndmanager.add_dragable(tee_pipe_icon)
         dndmanager.add_dragable(pump_icon)
 
-        pipe_icon.pack(side=tk.TOP)
+        zeta_pipe_icon.pack(side=tk.TOP)
+        hg_pipe_icon.pack(side=tk.TOP)
         control_icon.pack(side=tk.TOP)
         tee_pipe_icon.pack(side=tk.TOP)
         pump_icon.pack(side=tk.TOP)

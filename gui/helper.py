@@ -22,3 +22,6 @@ class CoordTransform:
                 ((x + self.translation[0]) * math.sin(self.rotation) + (y + self.translation[1]) * math.cos(
                     self.rotation)) * self.scale))
         return tuple(transformed_args)
+
+    def translate(self, offset):
+        self.translation = (self.translation[0] + offset[0], self.translation[1] + offset[1])

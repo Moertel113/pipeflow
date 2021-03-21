@@ -67,12 +67,12 @@ class TwoNodeNetworkComponent(NetworkComponent):
 
         # add arrow
         self.ids.append(self.canvas.create_line(*self.t.t(-20, 0, 20, 0), fill="#333333"))
-        self.ids.append(self.canvas.create_line(*self.t.t(-20, 0, -15, +5), fill="#333333"))
-        self.ids.append(self.canvas.create_line(*self.t.t(-20, 0, -15, -5), fill="#333333"))
+        self.ids.append(self.canvas.create_line(*self.t.t(20, 0, 15, +5), fill="#333333"))
+        self.ids.append(self.canvas.create_line(*self.t.t(20, 0, 15, -5), fill="#333333"))
 
     def create_node_handles(self, component):
-        self.add_subcomponent(NodeHandle(self.canvas, component.inlet, self.t.t(30, 0)))
-        self.add_subcomponent(NodeHandle(self.canvas, component.outlet, self.t.t(-30, 0)))
+        self.add_subcomponent(NodeHandle(self.canvas, component.inlet, self.t.t(-30, 0)))
+        self.add_subcomponent(NodeHandle(self.canvas, component.outlet, self.t.t(30, 0)))
 
 
 class ThreeNodeNetworkComponent(NetworkComponent):
@@ -88,9 +88,18 @@ class ThreeNodeNetworkComponent(NetworkComponent):
 
         self.set_bindings()
 
+        # add arrows
+        self.ids.append(self.canvas.create_line(*self.t.t(-20, 0, 20, 0), fill="#333333"))
+        self.ids.append(self.canvas.create_line(*self.t.t(20, 0, 15, +5), fill="#333333"))
+        self.ids.append(self.canvas.create_line(*self.t.t(20, 0, 15, -5), fill="#333333"))
+
+        self.ids.append(self.canvas.create_line(*self.t.t(0, 20, 0, 5), fill="#333333"))
+        self.ids.append(self.canvas.create_line(*self.t.t(0, 5, -5, 10), fill="#333333"))
+        self.ids.append(self.canvas.create_line(*self.t.t(0, 5, 5, 10), fill="#333333"))
+
     def create_node_handles(self, component):
-        self.add_subcomponent(NodeHandle(self.canvas, component.outlet, self.t.t(-30, 0)))
-        self.add_subcomponent(NodeHandle(self.canvas, component.inlet, self.t.t(30, 0)))
+        self.add_subcomponent(NodeHandle(self.canvas, component.outlet, self.t.t(30, 0)))
+        self.add_subcomponent(NodeHandle(self.canvas, component.inlet, self.t.t(-30, 0)))
         self.add_subcomponent(NodeHandle(self.canvas, component.branch, self.t.t(0, 30)))
 
 
@@ -100,6 +109,35 @@ class ZetaPipe(TwoNodeNetworkComponent):
         super().__init__(canvas, position, **kwargs)
 
         self.component = component.ZetaPipe(canvas.component_graph, 1)
+
+        # draw zeta icon
+        size = 12
+        tt = CoordTransform((-size / 3 / 2, -17), 1, 0)
+        self.ids.append(self.canvas.create_line(
+            *self.t.t(*tt.t(0, -size / 6, size / 3 / 2, size / 6, size / 3, 0, 0, 0, 0, size, size / 3, size, size / 3,
+                            size + size / 6)), smooth=True))
+
+        self.create_node_handles(self.component)
+
+
+class HagenPoiseuillePipe(TwoNodeNetworkComponent):
+
+    def __init__(self, canvas, position, **kwargs):
+        super().__init__(canvas, position, **kwargs)
+
+        self.component = component.HagenPoiseuillePipe(canvas.component_graph, length=1, diameter=0.5, roughness=0.01,
+                                                       zeta=0)
+        # draw HP icon
+        size = 12
+        tt = CoordTransform((-size / 3, -17), 1, 0)
+        self.ids.append(self.canvas.create_line(*self.t.t(*tt.t(0, size, 0, 0))))
+        self.ids.append(self.canvas.create_line(*self.t.t(*tt.t(size / 3, size, size / 3, 0))))
+        self.ids.append(self.canvas.create_line(*self.t.t(*tt.t(0, size / 2, size / 3, size / 2))))
+        tt.translate((2 * size / 3, 0))
+        self.ids.append(
+            self.canvas.create_line(
+                *self.t.t(*tt.t(0, size / 2, size / 3, size / 2, size / 3, 0, 0, 0, 0, size))))
+
         self.create_node_handles(self.component)
 
 
@@ -122,6 +160,15 @@ class Pump(OneNodeNetworkComponent):
         super().__init__(canvas, position, **kwargs)
 
         self.component = component.Pump(canvas.component_graph, 1)
+        # draw symbol
+        size = 12
+        tt = CoordTransform((-size/2, -size/2), 1, 0)
+        self.ids.append(
+            self.canvas.create_line(*self.t.t(*tt.t(size / 6, size / 2, 0, size, size / 3, size, size / 6, size / 2))))
+        tt.translate((2 * size / 3, 0))
+        self.ids.append(
+            self.canvas.create_line(
+                *self.t.t(*tt.t(0, size / 2, size / 3, size / 2, size / 3, 0, 0, 0, 0, size))))
         self.create_node_handles(self.component)
 
 
@@ -132,12 +179,3 @@ class TeePipe(ThreeNodeNetworkComponent):
 
         self.component = component.TJunction(canvas.component_graph)
         self.create_node_handles(self.component)
-
-        # add arrows
-        self.ids.append(self.canvas.create_line(*self.t.t(-20, 0, 20, 0), fill="#333333"))
-        self.ids.append(self.canvas.create_line(*self.t.t(-20, 0, -15, +5), fill="#333333"))
-        self.ids.append(self.canvas.create_line(*self.t.t(-20, 0, -15, -5), fill="#333333"))
-
-        self.ids.append(self.canvas.create_line(*self.t.t(0, 20, 0, 5), fill="#333333"))
-        self.ids.append(self.canvas.create_line(*self.t.t(0, 5, -5, 10), fill="#333333"))
-        self.ids.append(self.canvas.create_line(*self.t.t(0, 5, 5, 10), fill="#333333"))
