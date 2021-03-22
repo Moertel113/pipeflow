@@ -62,7 +62,7 @@ class PropertyEditor(tk.Frame):
 
         def on_return(event, property):
             try:
-                value = float(event.widget.get())
+                value = float(event.widget.get()) if not property == "name" else event.widget.get()
                 selection.set_propertie(property, value)
             except ValueError as e:
                 print(repr(e))

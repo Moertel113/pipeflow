@@ -44,6 +44,7 @@ class Component:
         self.component_graph = component_graph
         self.component_graph.components.add(self)
         self.properties = properties
+        self.properties["name"] = ""
 
     def get_properties(self):
         return self.properties
