@@ -1,6 +1,6 @@
 import tkinter as tk
-from gui.canvas_components import OriginMarker, ConnectTool
-from model import component
+from src.pipeflow.gui.canvas_components import OriginMarker, ConnectTool
+from src.pipeflow.model import component
 
 DEBUG = True
 

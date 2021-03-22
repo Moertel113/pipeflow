@@ -1,8 +1,8 @@
 import tkinter as tk
 from tkinter import font as tkFont
-from gui import canvas
-from gui.component_panel import ComponentPanel
-from gui.control_panel import ControlPanel
+import canvas
+from component_panel import ComponentPanel
+from control_panel import ControlPanel
 
 
 class Application(tk.Frame):

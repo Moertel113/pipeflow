@@ -1,6 +1,6 @@
-from gui.canvas_components import FloatingComponent, NodeHandle
-from gui.helper import CoordTransform
-from model import component
+from src.pipeflow.gui.canvas_components import FloatingComponent, NodeHandle
+from src.pipeflow.gui.helper import CoordTransform
+from src.pipeflow.model import component
 
 
 class NetworkComponent(FloatingComponent):

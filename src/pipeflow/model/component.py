@@ -1,5 +1,5 @@
-from model import flow_graph
-from model import resistance_model
+from src.pipeflow.model import flow_graph
+from src.pipeflow.model import resistance_model
 import uuid
 
 

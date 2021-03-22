@@ -1,6 +1,6 @@
 import tkinter as tk
 from tkinter import ttk
-import gui.network_components
+import src.pipeflow.gui.network_components
 
 
 class ControlPanel(tk.Frame):
@@ -26,7 +26,7 @@ class ControlPanel(tk.Frame):
         self.btn_calculate.bind("<Button-1>", lambda e: master.calculate())
 
     def set_selection(self, selection):
-        if selection and isinstance(selection, gui.network_components.NetworkComponent):
+        if selection and isinstance(selection, src.pipe_flow.gui.network_components.NetworkComponent):
             self.property_editor.update_information(selection)
             self.result_viewer.update_information(selection.get_results())
 

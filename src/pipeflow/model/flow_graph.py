@@ -3,7 +3,6 @@ import numpy as np
 import networkx as nx
 import matplotlib.pyplot as plt
 import scipy as sc
-import math
 
 
 class FlowGraph:
