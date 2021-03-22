@@ -20,6 +20,7 @@ class NetworkCanvas(tk.Canvas):
         self.bind("<Button-5>", self.zoom_out)
         self.bind("<Button-5>", self.zoom_out)
         self.bind("<Control-h>", self.on_reset_view)
+        self.bind("<Control-a>", self.on_select_all)
         self.bind("<Delete>", self.on_delete)
         self.bind("<BackSpace>", self.on_delete)
         self.bind("<Enter>", self.on_enter)
@@ -122,6 +123,10 @@ class NetworkCanvas(tk.Canvas):
 
     def on_enter(self, event):
         self.focus_set()
+
+    def on_select_all(self, event):
+        for component in self.canvas_components:
+            component.select()
 
     def reset_view(self):
         self.scale_to(int(self.canvasx(self.winfo_width() / 2)),
