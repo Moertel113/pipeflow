@@ -1,20 +1,22 @@
 import tkinter as tk
 from tkinter import font as tkFont
-import canvas
 from gui import canvas
 from gui.component_panel import ComponentPanel
 from gui.control_panel import ControlPanel
 
-SCALING = 4
-
 
 class Application(tk.Frame):
-    def __init__(self, master=None, **kwargs):
-        super().__init__(master, kwargs)
-        self.master = master
-        self.scaling = SCALING
+    def __init__(self, scaling, **kwargs):
+        self.root = tk.Tk()
+        super().__init__(self.root, kwargs)
+        self.scaling = scaling
+        self.root.tk.call('tk', 'scaling', self.scaling)
+        self.root.title("Pipe Flow Alpha")
+        default_font = tkFont.nametofont("TkDefaultFont")
+        default_font.configure(size=12)
+        self.root.option_add("*Font", default_font)
 
-        self.dndmanager = DragAndDropManager(self)
+        self.dndmanager = DragAndDropManager(self, self.root)
 
         self.network_canvas = canvas.NetworkCanvas(self, height=5000, width=5000, bg="#fefefe")
 
@@ -39,8 +41,9 @@ class Application(tk.Frame):
 
 class DragAndDropManager:
 
-    def __init__(self, master):
+    def __init__(self, master, root):
         self.master = master
+        self.root = root
         self.draged_widget = None
         self.x_mark = 0
         self.y_mark = 0
@@ -54,32 +57,22 @@ class DragAndDropManager:
     def on_start(self, event):
         # create clone of widget that is dragged
         self.draged_widget = event.widget.__class__(self.master, event.widget.component_class)
-        self.draged_widget.place(x=root.winfo_pointerx() - root.winfo_rootx() + 2,
-                                 y=root.winfo_pointery() - root.winfo_rooty() + 2)
+        self.draged_widget.place(x=self.master.winfo_pointerx() - self.master.winfo_rootx() + 2,
+                                 y=self.master.winfo_pointery() - self.master.winfo_rooty() + 2)
 
     def on_drag(self, event):
         if self.draged_widget:
-            self.draged_widget.place(x=root.winfo_pointerx() - root.winfo_rootx() + 2,
-                                     y=root.winfo_pointery() - root.winfo_rooty() + 2)
+            self.draged_widget.place(x=self.master.winfo_pointerx() - self.master.winfo_rootx() + 2,
+                                     y=self.master.winfo_pointery() - self.master.winfo_rooty() + 2)
 
     def on_drop(self, event):
         if self.draged_widget:
-            x, y = root.winfo_pointerxy()
-            target_widget = root.winfo_containing(x, y)
+            target_widget = self.root.winfo_containing(*self.root.winfo_pointerxy())
+            x, y = target_widget.winfo_pointerxy()
             if isinstance(target_widget, canvas.NetworkCanvas):
-                target_widget.add_component(event.widget.component_class,
-                                            root.winfo_pointerx() - root.winfo_rootx(),
-                                            root.winfo_pointery() - root.winfo_rooty())
+                target_widget.add_component(event.widget.component_class, x - target_widget.winfo_rootx(),
+                                            y - target_widget.winfo_rooty())
+                # self.root.winfo_pointerx() - self.root.winfo_rootx() + event.widget.winfo_rootx(),
+                # self.root.winfo_pointery() - self.root.winfo_rooty())
         self.draged_widget.destroy()
         self.draged_widget = None
-
-
-if __name__ == "__main__":
-    root = tk.Tk()
-    root.tk.call('tk', 'scaling', SCALING)
-    root.title("Pipe Flow Alpha")
-    default_font = tkFont.nametofont("TkDefaultFont")
-    default_font.configure(size=12)
-    root.option_add("*Font", default_font)
-    app = Application(master=root, width=800 * SCALING, height=600 * SCALING)
-    app.mainloop()
