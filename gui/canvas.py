@@ -18,7 +18,7 @@ class NetworkCanvas(tk.Canvas):
         self.bind("<MouseWheel>", self.wheel)
         self.bind("<Button-4>", self.zoom_in)
         self.bind("<Button-5>", self.zoom_out)
-        self.bind("<Button-5>", self.zoom_out)
+        self.bind("<MouseWheel>", lambda e: self.zoom_out(e) if e > 0 else self.zoom_in(e))
         self.bind("<Control-h>", self.on_reset_view)
         self.bind("<Control-a>", self.on_select_all)
         self.bind("<Delete>", self.on_delete)
