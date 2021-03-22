@@ -1,7 +1,7 @@
 import tkinter as tk
 from tkinter import ttk
 
-import component
+from model import component
 import gui.network_components
 
 

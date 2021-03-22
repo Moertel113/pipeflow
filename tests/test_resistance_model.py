@@ -1,5 +1,5 @@
 import unittest
-import resistance_model
+from model import resistance_model
 import math
 
 fluid_density_air = 1.2041

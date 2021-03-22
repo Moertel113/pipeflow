@@ -1,6 +1,6 @@
 import tkinter as tk
 from gui.canvas_components import OriginMarker, ConnectTool
-import component
+from model import component
 
 DEBUG = True
 

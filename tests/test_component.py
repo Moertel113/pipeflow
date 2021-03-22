@@ -1,6 +1,5 @@
 import unittest
-import component as cp
-import networkx as nx
+from model import component as cp
 
 fluid_density = 1.2041
 fluid_dyn_viscosity = 1.825e-5

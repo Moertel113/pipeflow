@@ -1,5 +1,5 @@
 import unittest
-import flow_graph
+from model import flow_graph
 
 
 class TestUnknownVector(unittest.TestCase):

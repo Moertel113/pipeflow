@@ -1,5 +1,5 @@
-import flow_graph
-import resistance_model
+from model import flow_graph
+from model import resistance_model
 import uuid
 
 

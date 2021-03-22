@@ -1,6 +1,6 @@
 from gui.canvas_components import FloatingComponent, NodeHandle
 from gui.helper import CoordTransform
-import component
+from model import component
 
 
 class NetworkComponent(FloatingComponent):
