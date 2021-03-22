@@ -1,5 +1,6 @@
 import unittest
 import component as cp
+import networkx as nx
 
 fluid_density = 1.2041
 fluid_dyn_viscosity = 1.825e-5
@@ -39,6 +40,20 @@ class TestComponentsZetaPipe(unittest.TestCase):
         after = cg.get_volume_flow(a.get_edge())
 
         self.assertGreater(before, after)
+
+    def test_4(self):
+        # reverse
+        cg = cp.ComponentGraph(fluid_density, fluid_dyn_viscosity)
+        a = cp.ZetaPipe(cg, zeta=1)
+        b = cp.ZetaPipe(cg, zeta=1)
+        cg.set_node_pressure(a.inlet, 0.1)
+        cg.set_node_pressure(b.inlet, -0.1)
+        print(cg.debug_graph_str())
+        cg.solve()
+        print(cg.debug_graph_str())
+        print(cg.solution)
+
+        self.assertAlmostEqual(cg.get_volume_flow(a.get_edge()), -cg.get_volume_flow(b.get_edge()))
 
 
 class TestComponentsHagenPoiseuillePipe(unittest.TestCase):
@@ -93,6 +108,17 @@ class TestComponentsHagenPoiseuillePipe(unittest.TestCase):
         cg.solve()
 
         self.assertGreater(cg.get_volume_flow(a.get_edge()), cg.get_volume_flow(b.get_edge()))
+
+    def test_5(self):
+        # reverse
+        cg = cp.ComponentGraph(fluid_density, fluid_dyn_viscosity)
+        a = cp.HagenPoiseuillePipe(cg, length=1, diameter=1, roughness=0.001, zeta=0)
+        b = cp.HagenPoiseuillePipe(cg, length=1, diameter=1, roughness=0.001, zeta=0)
+        cg.set_node_pressure(a.inlet, 0.1)
+        cg.set_node_pressure(b.outlet, 0.1)
+        cg.solve()
+
+        self.assertAlmostEqual(cg.get_volume_flow(a.get_edge()), -cg.get_volume_flow(b.get_edge()))
 
 
 class TestComponentFlowController(unittest.TestCase):
@@ -151,10 +177,9 @@ class TestComponentTJunction(unittest.TestCase):
     def test_1(self):
         cg = cp.ComponentGraph(fluid_density, fluid_dyn_viscosity)
         a = cp.TJunction(cg)
-        cg.set_node_pressure(a.branch, 0.1)
+        cg.set_node_pressure(a.inlet, 1)
         cg.solve()
-        self.assertEqual((-0.1062828644195442, 0.17059639480463903),
-                         (cg.get_volume_flow(a.get_inlet_edge()), cg.get_volume_flow(a.get_outlet_edge())))
+        self.assertAlmostEqual(-cg.get_volume_flow(a.get_branch_edge()), cg.get_volume_flow(a.get_outlet_edge()))
 
 
 class TestComponentCombinations(unittest.TestCase):
@@ -251,6 +276,17 @@ class TestComponentCombinations(unittest.TestCase):
         cg.solve()
 
         self.assertAlmostEqual(0.716, cg.get_volume_flow(b.get_edge()), places=3)
+
+    def test_10(self):
+        # two pipes not connected
+        cg = cp.ComponentGraph(fluid_density, fluid_dyn_viscosity)
+        a = cp.ZetaPipe(cg, zeta=1)
+        b = cp.ZetaPipe(cg, zeta=1)
+        cg.set_node_pressure(a.inlet, 0.1)
+        cg.set_node_pressure(b.inlet, 0.1)
+        cg.solve()
+
+        self.assertAlmostEqual(cg.get_volume_flow(a.get_edge()), cg.get_volume_flow(b.get_edge()))
 
     # two pipes in series
     # test pump with pipe in series

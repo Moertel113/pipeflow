@@ -43,7 +43,7 @@ class HagenPoiseuilleModel(ResistanceModelInterface):
         :param volume_flow: volume_flow
         :return: lambda
         """
-        v = (4 * volume_flow) / (math.pi * self.properties["diameter"] ** 2)
+        v = (4 * abs(volume_flow)) / (math.pi * self.properties["diameter"] ** 2)
         reynold = v * self.properties["diameter"] / self.fluid_dyn_viscosity
         relative_roughness = self.properties["diameter"] / self.properties["roughness"]
 

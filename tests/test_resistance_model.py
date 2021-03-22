@@ -9,15 +9,26 @@ fluid_dyn_viscosity_air = 1.825e-5
 class TestZetaModel(unittest.TestCase):
 
     def test_1(self):
+        # simple value
         model = resistance_model.ZetaModel({"zeta": 1}, fluid_density_air)
 
-        self.assertEqual(0.9760066977899113, model.calculate_r(1, 1))
+        self.assertAlmostEqual(0.976, model.calculate_r(pressure_difference=1, volume_flow=1), places=3)
 
     def test_2(self):
+        # linear correlation
         model_a = resistance_model.ZetaModel({"zeta": 1}, fluid_density_air)
         model_b = resistance_model.ZetaModel({"zeta": 2}, fluid_density_air)
 
-        self.assertEqual(model_a.calculate_r(1, 1) * 2, model_b.calculate_r(1, 1))
+        self.assertAlmostEqual(model_a.calculate_r(pressure_difference=1, volume_flow=1) * 2,
+                               model_b.calculate_r(pressure_difference=1, volume_flow=1))
+
+    def test_3(self):
+        # reverse
+        model_a = resistance_model.ZetaModel({"zeta": 1}, fluid_density_air)
+        model_b = resistance_model.ZetaModel({"zeta": 1}, fluid_density_air)
+
+        self.assertAlmostEqual(model_a.calculate_r(pressure_difference=-1, volume_flow=-1),
+                               model_b.calculate_r(pressure_difference=1, volume_flow=1))
 
 
 class TestHagenPoisseuilleModel(unittest.TestCase):
@@ -94,6 +105,15 @@ class TestHagenPoisseuilleModel(unittest.TestCase):
         # the resistance should decrease
         self.assertGreater(model_a.calculate_r(pressure_difference=1, volume_flow=5),
                            model_b.calculate_r(pressure_difference=1, volume_flow=5))
+
+    def test_5(self):
+        # reverse flow
+        model_a = resistance_model.HagenPoiseuilleModel({"length": 1, "diameter": 1, "roughness": 0.001, "zeta": 0},
+                                                        fluid_density=fluid_density_air,
+                                                        fluid_dyn_viscosity=fluid_dyn_viscosity_air)
+        # the resistance should decrease
+        self.assertAlmostEqual(model_a.calculate_r(pressure_difference=1, volume_flow=-1),
+                               model_a.calculate_r(pressure_difference=1, volume_flow=1))
 
 
 if __name__ == "__main__":

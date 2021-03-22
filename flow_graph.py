@@ -1,8 +1,9 @@
 import scipy.optimize as optimize
+import numpy as np
 import networkx as nx
 import matplotlib.pyplot as plt
 import scipy as sc
-import traceback
+import math
 
 
 class FlowGraph:
@@ -21,7 +22,7 @@ class FlowGraph:
         self.unknowns = dict()
         self.solution = None
 
-    def debug_show_graph(self):
+    def debug_graph_vis(self):
         """
         shows a networkx debug view of the graph
         :return: None
@@ -33,6 +34,21 @@ class FlowGraph:
         nx.draw_networkx_edge_labels(self.graph, pos=pos, edge_labels=edge_labels)
         plt.show()
         print(f"Solution:{self.solution}")
+
+        print(self.debug_graph_str())
+
+    def debug_view_node(self, node_id):
+        return f"Node {node_id}  attributes:  {','.join([f'{attribute}:{str(self.graph.nodes[node_id][attribute]):>25}' for attribute in self.graph.nodes[node_id]])}"
+
+    def debug_view_edge(self, edge):
+        return f"Edge {edge[0]}->{edge[1]}  attributes:  {','.join([f'{attribute}:{str(self.graph.edges[edge][attribute]):>25}' for attribute in self.graph.edges[edge]])}"
+
+    def debug_graph_str(self):
+        """
+        creates a debug string with all information about the graph
+        """
+        return "\n".join([self.debug_view_node(node) for node in self.graph.nodes]) + "\n" + \
+               "\n".join(self.debug_view_edge(edge) for edge in self.graph.edges)
 
     def equation_system(self, vec):
         """
@@ -50,23 +66,22 @@ class FlowGraph:
 
         # add conservation of mass equation for every node
         # in case of an incompressible flow the conservation of volume is true
-        for key in self.graph.nodes.keys():
-            node = self.graph.nodes[key]
-            out_edges = self.graph.out_edges(key)
-            in_edges = self.graph.in_edges(key)
+        for node in self.graph.nodes.keys():
+            out_edges = self.graph.out_edges(node)
+            in_edges = self.graph.in_edges(node)
 
-            mass_eq = node["ext"][0] - sum([self.graph.edges[edge]["volume_flow"][0] for edge in out_edges]) + sum(
-                [self.graph.edges[edge]["volume_flow"][0] for edge in in_edges])
+            mass_eq = self.get_node_external_volume_inflow(node) - sum(
+                [self.get_volume_flow(edge) for edge in out_edges]) + sum(
+                [self.get_volume_flow(edge) for edge in in_edges])
             eq.append(mass_eq)
 
         # add volume flow pressure equations for every edge
-        for key in self.graph.edges.keys():
-            edge = self.graph.edges[key]
-            u = self.graph.nodes[key[0]]
-            v = self.graph.nodes[key[1]]
+        for edge in self.graph.edges.keys():
+            u, v = edge
+            delta_p = self.get_node_pressure(u) - self.get_node_pressure(v)
+            v = self.get_volume_flow(edge)
 
-            flow_eq = u["pressure"][0] - v["pressure"][0] - edge["resistance_model"][0].calculate_r(
-                u["pressure"][0] - v["pressure"][0], edge["volume_flow"][0]) * edge["volume_flow"][0] ** 2
+            flow_eq = delta_p - self.get_resistance_model(edge).calculate_r(delta_p, v) * v ** 2 * np.sign(v)
             eq.append(flow_eq)
 
         return eq
@@ -77,7 +92,7 @@ class FlowGraph:
         :return: None
         """
         try:
-            self.solution = sc.optimize.root(self.equation_system, [1] * len(self.unknowns), method="lm")
+            self.solution = sc.optimize.root(self.equation_system, np.ones(len(self.unknowns)), method="lm")
         except TypeError as e:
             print(f"Can not solve equation system\n unknown variables: {len(self.unknowns)}")
             raise e
@@ -137,7 +152,7 @@ class FlowGraph:
         # keep track of unknown values
         if value is None:
             self.unknowns[id(self.graph.edges[from_node_id, to_node_id][attribute])] = \
-            self.graph.edges[from_node_id, to_node_id][attribute]
+                self.graph.edges[from_node_id, to_node_id][attribute]
         else:
             if id(self.graph.edges[from_node_id, to_node_id][attribute]) in self.unknowns:
                 self.unknowns.pop(id(self.graph.edges[from_node_id, to_node_id][attribute]))
@@ -167,3 +182,6 @@ class FlowGraph:
 
     def get_volume_flow(self, edge):
         return self.graph.edges[edge]["volume_flow"][0]
+
+    def get_resistance_model(self, edge):
+        return self.graph.edges[edge]["resistance_model"][0]
