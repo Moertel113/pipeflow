@@ -3,6 +3,7 @@ from tkinter import font as tkFont
 from gui import canvas
 from gui.component_panel import ComponentPanel
 from gui.control_panel import ControlPanel
+from tkinter import ttk
 
 
 class Application(tk.Frame):
@@ -28,6 +29,8 @@ class Application(tk.Frame):
 
         self.network_canvas.pack(expand=True)
 
+        self.menu_bar = MenuBar(self.winfo_toplevel(), self.network_canvas)
+
         self.pack()
 
         self.network_canvas.reset_view()
@@ -37,6 +40,36 @@ class Application(tk.Frame):
 
     def calculate(self):
         self.network_canvas.calculate()
+
+
+class MenuBar:
+    def __init__(self, master, network_canvas):
+        self.top = master
+        self.network_canvas = network_canvas
+        self.menu_bar = tk.Menu(self.top)
+
+        file_menu = SubMenu(self.menu_bar, "File",
+                            {"New": None, "Open": None, "Save": None, "Save As": None, "Quit": self.top.quit})
+        edit_menu = SubMenu(self.menu_bar, "Edit",
+                            {"Delete": self.network_canvas.on_delete, "Select All": self.network_canvas.on_select_all})
+        view_menu = SubMenu(self.menu_bar, "View",
+                            {"Reset": self.network_canvas.reset_view, "Zoom In": self.network_canvas.zoom_in,
+                             "Zoom Out": self.network_canvas.zoom_out})
+        #help_menu = SubMenu(self.menu_bar, "Help", {"About": None})
+
+        self.top["menu"] = self.menu_bar
+
+    def __about(self):
+        print("About")
+
+
+class SubMenu(tk.Menu):
+    def __init__(self, menu, label, commands):
+        super(SubMenu, self).__init__(menu)
+        self.menu = menu
+        for name in commands:
+            self.add_command(label=name, command=commands[name])
+        self.menu.add_cascade(label=label, menu=self)
 
 
 class DragAndDropManager:

@@ -94,21 +94,23 @@ class NetworkCanvas(tk.Canvas):
         relative_factor = factor / self.current_scale
         self.scale_by(x, y, relative_factor)
 
-    def zoom_in(self, event):
-        x = self.canvasx(event.x)
-        y = self.canvasy(event.y)
-        self.scale_by(x, y, self.SCALE_STEP)
+    def zoom_in(self, event=None):
+        x, y = 0, 0
+        if event:
+            x, y = self.canvasx(event.x), self.canvasy(event.y)
+        self.scale_by(x, y, 1/self.SCALE_STEP)
 
-    def zoom_out(self, event):
-        x = self.canvasx(event.x)
-        y = self.canvasy(event.y)
-        self.scale_by(x, y, 1 / self.SCALE_STEP)
+    def zoom_out(self, event=None):
+        x, y = 0, 0
+        if event:
+            x, y = self.canvasx(event.x), self.canvasy(event.y)
+        self.scale_by(x, y, self.SCALE_STEP)
 
     def wheel(self, event):
         # TODO implement macOS/Windows Zooming
         pass
 
-    def on_delete(self, event):
+    def on_delete(self, event=None):
         to_delete = set()
         for component in self.canvas_components:
             if component.selected:
@@ -118,13 +120,13 @@ class NetworkCanvas(tk.Canvas):
         for component in to_delete:
             component.delete()
 
-    def on_reset_view(self, event):
+    def on_reset_view(self, event=None):
         self.reset_view()
 
     def on_enter(self, event):
         self.focus_set()
 
-    def on_select_all(self, event):
+    def on_select_all(self, event=None):
         for component in self.canvas_components:
             component.select()
 
