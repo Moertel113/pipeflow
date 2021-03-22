@@ -1,5 +1,5 @@
 import unittest
-from model import component as cp
+from src.pipeflow.model import component as cp
 
 fluid_density = 1.2041
 fluid_dyn_viscosity = 1.825e-5

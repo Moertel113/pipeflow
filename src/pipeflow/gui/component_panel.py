@@ -2,7 +2,7 @@ import tkinter as tk
 from tkinter import ttk
 
 from src.pipeflow.model import component
-import src.pipeflow.gui.network_components
+import src.pipeflow.gui.network_components as network_components
 
 
 class ComponentPanel(tk.Frame):
@@ -15,11 +15,11 @@ class ComponentPanel(tk.Frame):
 
         component_selector = tk.Frame(self)
 
-        zeta_pipe_icon = ComponentIcon(self, src.pipe_flow.gui.network_components.ZetaPipe)
-        hg_pipe_icon = ComponentIcon(self, src.pipe_flow.gui.network_components.HagenPoiseuillePipe)
-        control_icon = ComponentIcon(self, src.pipe_flow.gui.network_components.FlowController)
-        tee_pipe_icon = ComponentIcon(self, src.pipe_flow.gui.network_components.TeePipe)
-        pump_icon = ComponentIcon(self, src.pipe_flow.gui.network_components.Pump)
+        zeta_pipe_icon = ComponentIcon(self, network_components.ZetaPipe)
+        hg_pipe_icon = ComponentIcon(self, network_components.HagenPoiseuillePipe)
+        control_icon = ComponentIcon(self, network_components.FlowController)
+        tee_pipe_icon = ComponentIcon(self, network_components.TeePipe)
+        pump_icon = ComponentIcon(self, network_components.Pump)
 
         dndmanager.add_dragable(zeta_pipe_icon)
         dndmanager.add_dragable(hg_pipe_icon)

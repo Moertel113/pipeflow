@@ -1,5 +1,5 @@
 import unittest
-from model import flow_graph
+from src.pipeflow.model import flow_graph
 
 
 class TestUnknownVector(unittest.TestCase):

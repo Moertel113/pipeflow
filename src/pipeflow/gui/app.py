@@ -1,8 +1,8 @@
 import tkinter as tk
 from tkinter import font as tkFont
-import canvas
-from component_panel import ComponentPanel
-from control_panel import ControlPanel
+import pipeflow.gui.canvas as canvas
+from pipeflow.gui.component_panel import ComponentPanel
+from pipeflow.gui.control_panel import ControlPanel
 
 
 class Application(tk.Frame):
