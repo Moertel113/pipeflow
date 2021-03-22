@@ -35,7 +35,7 @@ class ComponentPanel(tk.Frame):
 
 
 class ComponentIcon(tk.Canvas):
-    SIZE = 40
+    SIZE = 80
 
     def __init__(self, master, component_class):
         super().__init__(master)

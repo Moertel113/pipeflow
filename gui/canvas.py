@@ -10,7 +10,7 @@ class NetworkCanvas(tk.Canvas):
 
     def __init__(self, master, **kwargs):
         super().__init__(master, kwargs)
-        self.default_scale = .5 * master.scaling
+        self.default_scale = master.scaling
 
         self.bind('<ButtonPress-1>', self.mouse_1)
         self.bind('<Shift-ButtonPress-1>', self.mouse_1_shift)
