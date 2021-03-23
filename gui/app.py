@@ -40,6 +40,7 @@ class Application(tk.Frame):
 
     def calculate(self):
         self.network_canvas.calculate()
+        self.control_panel.update_information()
 
 
 class MenuBar:
