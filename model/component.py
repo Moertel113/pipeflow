@@ -127,7 +127,7 @@ class Pump(Component):
 class TJunction(Component):
 
     def __init__(self, component_graph):
-        self.properties = {"zeta": 1}
+        self.properties = {"zeta_in": 1, "zeta_out": 1, "zeta_branch": 1}
         super().__init__(component_graph, self.properties)
 
         self.inlet = uuid.uuid4()
@@ -142,13 +142,13 @@ class TJunction(Component):
         self.component_graph.add_node(self.branch, pressure=0, external_volume_inflow=None)
 
         self.component_graph.add_edge(self.inlet, self.__internal, None,
-                                      resistance_model.TempTJunctionModel(self.properties,
+                                      resistance_model.TempTJunctionModel(self.properties, "zeta_in",
                                                                           self.component_graph.fluid_density))
         self.component_graph.add_edge(self.__internal, self.outlet, None,
-                                      resistance_model.TempTJunctionModel(self.properties,
+                                      resistance_model.TempTJunctionModel(self.properties, "zeta_out",
                                                                           self.component_graph.fluid_density))
         self.component_graph.add_edge(self.branch, self.__internal, None,
-                                      resistance_model.TempTJunctionModel(self.properties,
+                                      resistance_model.TempTJunctionModel(self.properties, "zeta_branch",
                                                                           self.component_graph.fluid_density))
 
     def get_inlet_edge(self):

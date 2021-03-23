@@ -114,12 +114,13 @@ class FlowControlModel(ResistanceModelInterface):
 
 
 class TempTJunctionModel(ResistanceModelInterface):
-    def __init__(self, properties, fluid_density):
+    def __init__(self, properties, key, fluid_density):
         super(TempTJunctionModel, self).__init__(properties)
         self.fluid_density = fluid_density
+        self.key = key
 
     def calculate_r(self, pressure_difference, volume_flow):
-        return ZetaModel(self.properties, self.fluid_density).calculate_r(pressure_difference, volume_flow)
+        return (8 * self.fluid_density * self.properties[self.key]) / (math.pi ** 2)
 
 
 class NoResistance(ResistanceModelInterface):
