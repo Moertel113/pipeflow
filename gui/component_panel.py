@@ -11,27 +11,22 @@ class ComponentPanel(tk.Frame):
         self.scaling = master.scaling
 
         label = ttk.Label(self, text="Components")
-        label.pack(fill=tk.X, padx=3 * self.scaling, pady=3 * self.scaling, side=tk.TOP)
+        label.grid(row=0, column=0, padx=3 * self.scaling, pady=3 * self.scaling, sticky=tk.EW)
 
-        component_selector = tk.Frame(self)
+        components = [ComponentIcon(self, gui.network_components.ZetaPipe),
+                      ComponentIcon(self, gui.network_components.HagenPoiseuillePipe),
+                      ComponentIcon(self, gui.network_components.FlowController),
+                      ComponentIcon(self, gui.network_components.TeePipe),
+                      ComponentIcon(self, gui.network_components.Pump)
+                      ]
 
-        zeta_pipe_icon = ComponentIcon(self, gui.network_components.ZetaPipe)
-        hg_pipe_icon = ComponentIcon(self, gui.network_components.HagenPoiseuillePipe)
-        control_icon = ComponentIcon(self, gui.network_components.FlowController)
-        tee_pipe_icon = ComponentIcon(self, gui.network_components.TeePipe)
-        pump_icon = ComponentIcon(self, gui.network_components.Pump)
-
-        dndmanager.add_dragable(zeta_pipe_icon)
-        dndmanager.add_dragable(hg_pipe_icon)
-        dndmanager.add_dragable(control_icon)
-        dndmanager.add_dragable(tee_pipe_icon)
-        dndmanager.add_dragable(pump_icon)
-
-        zeta_pipe_icon.pack(side=tk.TOP)
-        hg_pipe_icon.pack(side=tk.TOP)
-        control_icon.pack(side=tk.TOP)
-        tee_pipe_icon.pack(side=tk.TOP)
-        pump_icon.pack(side=tk.TOP)
+        row = 1
+        for component in components:
+            dndmanager.add_dragable(component)
+            component.grid(row=row, column=0)
+            ttk.Label(self, text=component.component_class.__name__).grid(row=row + 1, column=0, padx=6 * self.scaling,
+                                                                          pady=3 * self.scaling, sticky=tk.EW)
+            row += 2
 
 
 class ComponentIcon(tk.Canvas):
@@ -51,4 +46,3 @@ class ComponentIcon(tk.Canvas):
         self.scan_dragto(int(self.canvasx(self.SIZE * self.scaling / 2)),
                          int(self.canvasx(self.SIZE * self.scaling / 2)), gain=1)
         c.scale(scale_factor)
-        self.pack()
