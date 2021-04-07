@@ -47,10 +47,7 @@ class TestComponentsZetaPipe(unittest.TestCase):
         b = cp.ZetaPipe(cg, zeta=1)
         cg.set_node_pressure(a.inlet, 0.1)
         cg.set_node_pressure(b.inlet, -0.1)
-        print(cg.debug_graph_str())
         cg.solve()
-        print(cg.debug_graph_str())
-        print(cg.solution)
 
         self.assertAlmostEqual(cg.get_volume_flow(a.get_edge()), -cg.get_volume_flow(b.get_edge()))
 
@@ -142,6 +139,17 @@ class TestComponentFlowController(unittest.TestCase):
         self.assertAlmostEqual(1.00, cg.get_volume_flow(a.get_edge()), places=3)
 
     def test_3(self):
+        # two pipes the FlowController decreases flow
+        cg = cp.ComponentGraph(fluid_density, fluid_dyn_viscosity)
+        a = cp.ZetaPipe(cg, 1)
+        b = cp.FlowController(cg, desired_volume_flow=0.5)
+        cg.connect(a.outlet, b.inlet)
+        cg.set_node_pressure(a.inlet, 1)
+        cg.solve()
+
+        self.assertAlmostEqual(0.5, cg.get_volume_flow(a.get_edge()), places=3)
+
+    def test_4(self):
         # two pipes the FlowController can not increase flow
         cg = cp.ComponentGraph(fluid_density, fluid_dyn_viscosity)
         a = cp.ZetaPipe(cg, 2)
