@@ -24,3 +24,4 @@ Ist ein Netzwerk erstellt, so kann mit dem Button "Calculate" das Netwerk berech
 
 # Nächste Schritte
 - CIBSE Guide Datenbank integrieren
+- Öffnen und Speichern von Netwerken
