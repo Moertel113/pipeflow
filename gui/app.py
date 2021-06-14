@@ -3,6 +3,7 @@ from tkinter import font as tkFont
 from gui import canvas
 from gui.component_panel import ComponentPanel
 from gui.control_panel import ControlPanel
+from gui.library_panel import LibraryPanel
 from tkinter import ttk
 
 
@@ -21,11 +22,14 @@ class Application(tk.Frame):
 
         self.network_canvas = canvas.NetworkCanvas(self, height=5000, width=5000, bg="#fefefe")
 
-        self.component_panel = ComponentPanel(self, self.dndmanager)
-        self.component_panel.pack(side=tk.LEFT, fill=tk.Y, expand=False)
+        self.component_panel = ComponentPanel(self, self.dndmanager, vertical=False)
+        self.component_panel.pack(side=tk.TOP, fill=tk.X, expand=False)
 
         self.control_panel = ControlPanel(self)
         self.control_panel.pack(side=tk.RIGHT, fill=tk.Y, expand=False)
+
+        self.component_library = LibraryPanel(self)
+        self.component_library.pack(side=tk.LEFT, fill=tk.Y, expand=False)
 
         self.network_canvas.pack(expand=True)
 

@@ -6,7 +6,7 @@ import gui.network_components
 
 
 class ComponentPanel(tk.Frame):
-    def __init__(self, master, dndmanager):
+    def __init__(self, master, dndmanager, vertical=True):
         super().__init__(master)
         self.scaling = master.scaling
 
@@ -21,12 +21,17 @@ class ComponentPanel(tk.Frame):
                       ]
 
         row = 1
+        column = 0
+
         for component in components:
             dndmanager.add_dragable(component)
-            component.grid(row=row, column=0)
-            ttk.Label(self, text=component.component_class.__name__).grid(row=row + 1, column=0, padx=6 * self.scaling,
+            component.grid(row=row, column=column)
+            ttk.Label(self, text=component.component_class.__name__).grid(row=row + 1, column=column, padx=6 * self.scaling,
                                                                           pady=3 * self.scaling, sticky=tk.EW)
-            row += 2
+            if vertical:
+                row += 2
+            else:
+                column += 1
 
 
 class ComponentIcon(tk.Canvas):
