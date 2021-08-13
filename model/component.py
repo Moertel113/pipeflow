@@ -86,6 +86,13 @@ class ZetaPipe(AbstractPipe):
         self.component_graph.add_edge(self.inlet, self.outlet, None, self.resistance_model)
 
 
+class SplineZetaPipe(AbstractPipe):
+    def __init__(self, component_graph, flow_values_array, zeta_values_array):
+        super().__init__(component_graph, self.properties)
+        self.resistance_model = resistance_model.SplineZetaModel(flow_values_array, zeta_values_array, fluid_density=component_graph.fluid_density)
+        self.component_graph.add_edge(self.inlet, self.outlet, None, self.resistance_model)
+
+
 class HagenPoiseuillePipe(AbstractPipe):
 
     def __init__(self, component_graph, length, diameter, roughness, zeta):

@@ -31,6 +31,43 @@ class TestZetaModel(unittest.TestCase):
                                model_b.calculate_r(pressure_difference=1, volume_flow=1))
 
 
+class TestSplineZetaModel(unittest.TestCase):
+
+    def test_spline_1(self):
+        # empty
+        with self.assertRaises(resistance_model.InvalidSplineDimensionsError):
+            resistance_model.SplineZetaModel([], [], fluid_density_air)
+
+    def test_spline_2(self):
+        # single spline
+        with self.assertRaises(resistance_model.InvalidSplineDimensionsError):
+            resistance_model.SplineZetaModel([0], [1], fluid_density_air)
+
+    def test_spline_3(self):
+        # wrong dimension
+        with self.assertRaises(resistance_model.InvalidSplineDimensionsError):
+            resistance_model.SplineZetaModel([0, 0], [1], fluid_density_air)
+
+    def test_scpline_4(self):
+        # simple spline
+        model = resistance_model.SplineZetaModel([0, 1], [0, 1], fluid_density_air)
+
+        x = [-1, 0, 0.5, 1, 2]
+        y = [0.0, 0.0, 0.625, 1.0, 1.0]
+
+        self.assertEqual(y, [model.spline(i) for i in x])
+
+    def test_calculate_r_1(self):
+        model = resistance_model.SplineZetaModel([0, 1], [0, 1], fluid_density_air)
+
+        self.assertAlmostEqual(0, model.calculate_r(pressure_difference=1, volume_flow=0))
+
+    def test_calculate_r_2(self):
+        model = resistance_model.SplineZetaModel([0, 1], [0, 1], fluid_density_air)
+
+        self.assertAlmostEqual(1.0, model.calculate_r(pressure_difference=1, volume_flow=1), places=1)
+
+
 class TestHagenPoisseuilleModel(unittest.TestCase):
 
     def lambda_test(self, length, diameter, roughness, volume_flow, debug=False):

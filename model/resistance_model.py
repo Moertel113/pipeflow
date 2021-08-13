@@ -1,4 +1,6 @@
 from scipy import optimize
+from scipy.interpolate import Akima1DInterpolator
+import numpy as np
 import math
 
 
@@ -26,6 +28,46 @@ class ZetaModel(ResistanceModelInterface):
         :return: hydraulic resistance
         """
         return (8 * self.fluid_density * self.properties["zeta"]) / (math.pi ** 2)
+
+class InvalidSplineDimensionsError(Exception):
+    "exception when the dimension for the spline interpolation are incorrect"
+    pass
+
+class SplineZetaModel(ResistanceModelInterface):
+
+    def __init__(self, flow_values_array, zeta_values_array, fluid_density):
+        super(SplineZetaModel, self).__init__({})
+        self.fluid_density = fluid_density
+
+        if len(flow_values_array) < 2:
+            raise InvalidSplineDimensionsError("flow_values_array must have at least 2 elements")
+        if len(zeta_values_array) < 2:
+            raise InvalidSplineDimensionsError("zeta_values_array must have at least 2 elements")
+        if len(flow_values_array) != len(zeta_values_array):
+            raise InvalidSplineDimensionsError("zeta_values_array and flow_values_array should have the same dimension")
+
+        self.spline = self.interextra(flow_values_array, zeta_values_array)
+
+    def interextra(self, x, y):
+        inter = Akima1DInterpolator(x, y)
+        extra = lambda thex: np.interp([thex], x, y)
+
+        def mapping(newx):
+            if newx < min(x) or newx > max(x):
+                return float(extra(newx))
+            else:
+                return float(inter(newx))
+
+        return mapping
+
+    def calculate_r(self, pressure_difference, volume_flow):
+        """
+        calculates hydraulic resistance based on zeta
+        :param pressure_difference:
+        :param volume_flow:
+        :return: hydraulic resistance
+        """
+        return (8 * self.fluid_density * self.spline(volume_flow)) / (math.pi ** 2)
 
 
 class HagenPoiseuilleModel(ResistanceModelInterface):
