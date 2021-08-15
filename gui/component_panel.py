@@ -15,6 +15,7 @@ class ComponentPanel(tk.Frame):
         label.grid(row=0, column=0, padx=3 * self.scaling, pady=6 * self.scaling, sticky=tk.EW)
 
         components = [ComponentIcon(self, gui.network_components.ZetaPipe),
+                      ComponentIcon(self, gui.network_components.SplineZetaPipe),
                       ComponentIcon(self, gui.network_components.HagenPoiseuillePipe),
                       ComponentIcon(self, gui.network_components.FlowController),
                       ComponentIcon(self, gui.network_components.TeePipe),
@@ -27,7 +28,8 @@ class ComponentPanel(tk.Frame):
         for component in components:
             dndmanager.add_dragable(component)
             component.grid(row=row, column=column)
-            ttk.Label(self, text=component.component_class.__name__).grid(row=row + 1, column=column, padx=6 * self.scaling,
+            ttk.Label(self, text=component.component_class.__name__).grid(row=row + 1, column=column,
+                                                                          padx=6 * self.scaling,
                                                                           pady=6 * self.scaling, sticky=tk.EW)
             if vertical:
                 row += 2

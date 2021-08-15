@@ -1,6 +1,8 @@
 import tkinter as tk
+import tkinter.messagebox
 from tkinter import ttk
 import gui.network_components
+from tkinter import messagebox
 
 
 class ControlPanel(tk.Frame):
@@ -73,13 +75,31 @@ class PropertyEditor(tk.Frame):
                                                              pady=self.padding, sticky=tk.NSEW)
 
         def on_return(event, property):
-            try:
-                value = float(event.widget.get()) if not property == "name" else str(event.widget.get())
-                self.selection.set_propertie(property, value)
-            except ValueError as e:
-                print(repr(e))
+
+            def reset_field():
                 event.widget.delete(0, "end")
                 event.widget.insert(0, str(properties[property]))
+
+            raw_value = event.widget.get()
+
+            if property == "name":
+                value = str(raw_value)
+            elif property == "flow_spline_values" or property == "zeta_spline_values":
+                try:
+                    value = [float(i) for i in raw_value[1:-1].split(",")]
+                except ValueError as e:
+                    tkinter.messagebox.showinfo("Input Error", f"While trying to read the list an error occured: {e}")
+                    reset_field()
+                    return
+            else:
+                try:
+                    value = float(raw_value)
+                except ValueError as e:
+                    tkinter.messagebox.showinfo("Input Error", f"While trying to read the float an error occured: {e}")
+                    reset_field()
+                    return
+
+            self.selection.set_property(property, value)
             self.update_information()
 
         for property in properties:

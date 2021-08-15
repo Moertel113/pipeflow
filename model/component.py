@@ -78,6 +78,7 @@ class AbstractPipe(Component):
 
 
 class ZetaPipe(AbstractPipe):
+    PROPERTIES = {"name", "zeta"}
 
     def __init__(self, component_graph, zeta):
         self.properties = {"zeta": zeta}
@@ -87,13 +88,19 @@ class ZetaPipe(AbstractPipe):
 
 
 class SplineZetaPipe(AbstractPipe):
+    PROPERTIES = {"name", "flow_spline_values", "zeta_spline_values"}
+
     def __init__(self, component_graph, flow_values_array, zeta_values_array):
+        self.properties = {"flow_spline_values": flow_values_array, "zeta_spline_values": zeta_values_array}
         super().__init__(component_graph, self.properties)
-        self.resistance_model = resistance_model.SplineZetaModel(flow_values_array, zeta_values_array, fluid_density=component_graph.fluid_density)
+
+        self.resistance_model = resistance_model.SplineZetaModel(self.properties,
+                                                                 fluid_density=component_graph.fluid_density)
         self.component_graph.add_edge(self.inlet, self.outlet, None, self.resistance_model)
 
 
 class HagenPoiseuillePipe(AbstractPipe):
+    PROPERTIES = {"name", "length", "diameter", "roughness", "zeta"}
 
     def __init__(self, component_graph, length, diameter, roughness, zeta):
         self.properties = {"length": length,
@@ -108,6 +115,7 @@ class HagenPoiseuillePipe(AbstractPipe):
 
 
 class FlowController(AbstractPipe):
+    PROPERTIES = {"name", "volume_flow"}
 
     def __init__(self, component_graph, desired_volume_flow):
         self.properties = {"volume_flow": desired_volume_flow}
@@ -118,6 +126,7 @@ class FlowController(AbstractPipe):
 
 
 class Pump(Component):
+    PROPERTIES = {"name", "pressure"}
 
     def __init__(self, component_graph, pressure):
         self.properties = {"pressure": pressure}
@@ -132,6 +141,7 @@ class Pump(Component):
 
 
 class TJunction(Component):
+    PROPERTIES = {"name", "zeta_in", "zeta_out", "zeta_branch"}
 
     def __init__(self, component_graph):
         self.properties = {"zeta_in": 1, "zeta_out": 1, "zeta_branch": 1}

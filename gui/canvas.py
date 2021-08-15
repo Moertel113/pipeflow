@@ -45,6 +45,12 @@ class NetworkCanvas(tk.Canvas):
         new_component.set_pos(self.canvasx(frame_x), self.canvasy(frame_y))
         self.canvas_components.append(new_component)
 
+    def add_component_instance(self, component_instance, frame_x, frame_y):
+        new_component = component_instance
+        new_component.scale(self.current_scale)
+        new_component.set_pos(self.canvasx(frame_x), self.canvasy(frame_y))
+        self.canvas_components.append(new_component)
+
     def add_edge(self, edge):
         self.canvas_components.append(edge)
 

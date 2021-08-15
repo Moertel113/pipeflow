@@ -35,7 +35,7 @@ class NetworkComponent(FloatingComponent):
     def get_type(self):
         return self.component.get_type()
 
-    def set_propertie(self, property, value):
+    def set_property(self, property, value):
         self.component.set_property(property, value)
 
 
@@ -120,6 +120,29 @@ class ZetaPipe(TwoNodeNetworkComponent):
         self.create_node_handles(self.component)
 
 
+class SplineZetaPipe(TwoNodeNetworkComponent):
+
+    def __init__(self, canvas, position, **kwargs):
+        super().__init__(canvas, position, **kwargs)
+
+        self.component = component.SplineZetaPipe(canvas.component_graph, [-1, 0, 1], [1, 2, 3])
+
+        # draw zeta icon
+        size = 12
+        tt = CoordTransform((5, -17), 1, 0)
+        self.ids.append(self.canvas.create_line(
+            *self.t.t(*tt.t(0, -size / 6, size / 3 / 2, size / 6, size / 3, 0, 0, 0, 0, size, size / 3, size, size / 3,
+                            size + size / 6)), smooth=True))
+
+        # draw spline icon
+        step = size / 4
+        tt = CoordTransform((-10, -17), 1, 0)
+        self.ids.append(self.canvas.create_line(
+            *self.t.t(*tt.t(0, 4 * step, step, step, 2 * step, 3 * step, 4 * step, 0)), smooth=True))
+
+        self.create_node_handles(self.component)
+
+
 class HagenPoiseuillePipe(TwoNodeNetworkComponent):
 
     def __init__(self, canvas, position, **kwargs):
@@ -162,7 +185,7 @@ class Pump(OneNodeNetworkComponent):
         self.component = component.Pump(canvas.component_graph, 1)
         # draw symbol
         size = 12
-        tt = CoordTransform((-size/2, -size/2), 1, 0)
+        tt = CoordTransform((-size / 2, -size / 2), 1, 0)
         self.ids.append(
             self.canvas.create_line(*self.t.t(*tt.t(size / 6, size / 2, 0, size, size / 3, size, size / 6, size / 2))))
         tt.translate((2 * size / 3, 0))

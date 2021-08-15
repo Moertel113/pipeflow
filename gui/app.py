@@ -1,11 +1,13 @@
 import tkinter as tk
 from tkinter import font as tkFont
+from tkinter import filedialog
 from gui import canvas
 from gui.component_panel import ComponentPanel
 from gui.control_panel import ControlPanel
-from gui.library_panel import LibraryPanel
-from tkinter import ttk
+import gui.component_parser
 
+from pathlib import Path
+import os
 
 class Application(tk.Frame):
     def __init__(self, scaling, **kwargs):
@@ -27,9 +29,6 @@ class Application(tk.Frame):
 
         self.control_panel = ControlPanel(self)
         self.control_panel.pack(side=tk.RIGHT, fill=tk.Y, expand=False)
-
-        self.component_library = LibraryPanel(self)
-        self.component_library.pack(side=tk.LEFT, fill=tk.Y, expand=False)
 
         self.network_canvas.pack(expand=True)
 
@@ -53,19 +52,37 @@ class MenuBar:
         self.network_canvas = network_canvas
         self.menu_bar = tk.Menu(self.top)
 
+        self.default_component_dir = str(Path.home())
+
         file_menu = SubMenu(self.menu_bar, "File",
-                            {"New": None, "Open": None, "Save": None, "Save As": None, "Quit": self.top.quit})
+                            {"Add Component from File": self.__add_component, "Quit": self.top.quit})
         edit_menu = SubMenu(self.menu_bar, "Edit",
                             {"Delete": self.network_canvas.on_delete, "Select All": self.network_canvas.on_select_all})
         view_menu = SubMenu(self.menu_bar, "View",
                             {"Reset": self.network_canvas.reset_view, "Zoom In": self.network_canvas.zoom_in,
                              "Zoom Out": self.network_canvas.zoom_out})
-        #help_menu = SubMenu(self.menu_bar, "Help", {"About": None})
+        # help_menu = SubMenu(self.menu_bar, "Help", {"About": None})
 
         self.top["menu"] = self.menu_bar
 
     def __about(self):
         print("About")
+
+    def __add_component(self):
+        # open file dialog
+        path_to_file = filedialog.askopenfilename(title="Choose a component", initialdir=self.default_component_dir)
+        # save default path
+        self.default_component_dir = str(os.path.dirname(path_to_file))
+        # add component from file
+        if not path_to_file:
+            # no nothing if no file is selected
+            return
+
+        print(f"adding component from file: {path_to_file}")
+
+        gui.component_parser.add_component_from_file(self.network_canvas,path_to_file)
+
+
 
 
 class SubMenu(tk.Menu):

@@ -29,24 +29,28 @@ class ZetaModel(ResistanceModelInterface):
         """
         return (8 * self.fluid_density * self.properties["zeta"]) / (math.pi ** 2)
 
+
 class InvalidSplineDimensionsError(Exception):
     "exception when the dimension for the spline interpolation are incorrect"
     pass
 
+
 class SplineZetaModel(ResistanceModelInterface):
 
-    def __init__(self, flow_values_array, zeta_values_array, fluid_density):
+    def __init__(self, properties, fluid_density):
         super(SplineZetaModel, self).__init__({})
         self.fluid_density = fluid_density
 
-        if len(flow_values_array) < 2:
+        self.properties = properties
+
+        if len(self.properties["flow_spline_values"]) < 2:
             raise InvalidSplineDimensionsError("flow_values_array must have at least 2 elements")
-        if len(zeta_values_array) < 2:
+        if len(self.properties["zeta_spline_values"]) < 2:
             raise InvalidSplineDimensionsError("zeta_values_array must have at least 2 elements")
-        if len(flow_values_array) != len(zeta_values_array):
+        if len(self.properties["flow_spline_values"]) != len(self.properties["zeta_spline_values"]):
             raise InvalidSplineDimensionsError("zeta_values_array and flow_values_array should have the same dimension")
 
-        self.spline = self.interextra(flow_values_array, zeta_values_array)
+        self.spline = self.interextra(self.properties["flow_spline_values"], self.properties["zeta_spline_values"])
 
     def interextra(self, x, y):
         inter = Akima1DInterpolator(x, y)
