@@ -46,6 +46,8 @@ class Component:
         self.properties = properties
         self.properties["name"] = ""
 
+        self.max_pressure_diff = 0
+
     def get_properties(self):
         return self.properties
 
@@ -54,6 +56,9 @@ class Component:
 
     def get_type(self):
         return self.__class__.__name__
+
+    def calculate_pressure_diff(self):
+        pass
 
 
 class AbstractPipe(Component):
@@ -75,6 +80,10 @@ class AbstractPipe(Component):
                 "pressure_out": self.component_graph.get_node_pressure(self.outlet),
                 "volume_flow": self.component_graph.get_volume_flow(self.get_edge())
                 }
+
+    def calculate_pressure_diff(self):
+        self.max_pressure_diff = self.component_graph.get_node_pressure(
+            self.inlet) - self.component_graph.get_node_pressure(self.outlet)
 
 
 class ZetaPipe(AbstractPipe):
@@ -136,7 +145,7 @@ class Pump(Component):
 
     def get_results(self):
         return {"volume_flow": self.component_graph.get_node_external_volume_inflow(self.node),
-                "pressure": self.component_graph.get_node_pressure(self.node)
+                "pressure": self.component_graph.get_node_pressure(self.node),
                 }
 
 
@@ -185,3 +194,7 @@ class TJunction(Component):
                 "flow_out": self.component_graph.get_volume_flow((self.__internal, self.outlet)),
                 "flow_branch": self.component_graph.get_volume_flow((self.branch, self.__internal))
                 }
+
+    def calculate_pressure_diff(self):
+        pressures = [self.component_graph.get_node_pressure(node) for node in [self.inlet, self.outlet, self.branch]]
+        self.max_pressure_diff = max(pressures) - min(pressures)

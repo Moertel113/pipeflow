@@ -1,4 +1,6 @@
 import tkinter as tk
+
+import gui.network_components
 from gui.canvas_components import OriginMarker, ConnectTool
 from model import component
 
@@ -104,7 +106,7 @@ class NetworkCanvas(tk.Canvas):
         x, y = 0, 0
         if event:
             x, y = self.canvasx(event.x), self.canvasy(event.y)
-        self.scale_by(x, y, 1/self.SCALE_STEP)
+        self.scale_by(x, y, 1 / self.SCALE_STEP)
 
     def zoom_out(self, event=None):
         x, y = 0, 0
@@ -145,3 +147,16 @@ class NetworkCanvas(tk.Canvas):
     def calculate(self):
         print("solving")
         self.component_graph.solve()
+
+        # highlight components
+
+        network_components = []
+        for c in self.canvas_components:
+            if isinstance(c, gui.network_components.NetworkComponent):
+                network_components.append(c)
+                c.component.calculate_pressure_diff()
+
+        pressures = [c.get_max_pressure_diff() for c in network_components]
+
+        for c in network_components:
+            c.highlight_pressure_diff(min(pressures), max(pressures))

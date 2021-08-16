@@ -2,13 +2,18 @@ from gui.canvas_components import FloatingComponent, NodeHandle
 from gui.helper import CoordTransform
 from model import component
 
+import numpy as np
+
 
 class NetworkComponent(FloatingComponent):
+    FILL_COLOR = "#f5f5f5"
+    OUTLINE_COLOR = "#000000"
 
     def __init__(self, canvas, position, **kwargs):
         super().__init__(canvas, **kwargs)
         self.component = None
         self.nodes = dict()
+        self.body = None
 
     def on_delete(self, event):
         print(f"delete:{self.selected} | {self}")
@@ -38,6 +43,36 @@ class NetworkComponent(FloatingComponent):
     def set_property(self, property, value):
         self.component.set_property(property, value)
 
+    def set_body_color(self, color):
+        if self.body:
+            self.canvas.itemconfig(self.body, fill=color)
+
+    def get_max_pressure_diff(self):
+        return self.component.max_pressure_diff
+
+    def highlight_pressure_diff(self, min_max_pressure_diff, max_max_pressure_diff):
+
+        my_pressure_diff = self.get_max_pressure_diff()
+
+        def hex_to_rgb(hex):
+            return [int(hex[i:i + 2], 16) for i in range(1, 6, 2)]
+
+        def rgb_to_hex(rgb):
+            return "#" + "".join([f"{int(c):02X}" for c in rgb])
+
+        start_color = hex_to_rgb(self.FILL_COLOR)
+        end_color = hex_to_rgb("#ff6666")
+
+        my_color = [0, 0, 0]
+
+        for i in range(3):
+            my_color[i] = np.interp(my_pressure_diff, [min_max_pressure_diff, max_max_pressure_diff],
+                                    [start_color[i], end_color[i]])
+
+        hex_color = "#" + "".join([f"{int(c):02X}" for c in my_color])
+
+        self.set_body_color(hex_color)
+
 
 class OneNodeNetworkComponent(NetworkComponent):
 
@@ -45,8 +80,9 @@ class OneNodeNetworkComponent(NetworkComponent):
         super().__init__(canvas, position, **kwargs)
 
         self.t = CoordTransform(position, 1, 0)
-        self.ids.append(self.canvas.create_polygon(*self.t.t(20, 20, 20, -20, -20, -20, -20, 20), fill="#f5f5f5",
-                                                   outline="#000000"))
+        self.body = self.canvas.create_polygon(*self.t.t(20, 20, 20, -20, -20, -20, -20, 20), fill=self.FILL_COLOR,
+                                               outline=self.OUTLINE_COLOR)
+        self.ids.append(self.body)
 
         self.set_bindings()
 
@@ -60,8 +96,9 @@ class TwoNodeNetworkComponent(NetworkComponent):
         super().__init__(canvas, position, **kwargs)
 
         self.t = CoordTransform(position, 1, 0)
-        self.ids.append(self.canvas.create_polygon(*self.t.t(30, 20, 30, -20, -30, -20, -30, 20), fill="#f5f5f5",
-                                                   outline="#000000"))
+        self.body = self.canvas.create_polygon(*self.t.t(30, 20, 30, -20, -30, -20, -30, 20), fill=self.FILL_COLOR,
+                                               outline=self.OUTLINE_COLOR)
+        self.ids.append(self.body)
 
         self.set_bindings()
 
@@ -81,10 +118,11 @@ class ThreeNodeNetworkComponent(NetworkComponent):
         super().__init__(canvas, position, **kwargs)
 
         self.t = CoordTransform(position, 1, 0)
-        self.ids.append(
-            self.canvas.create_polygon(*self.t.t(30, 20, 30, -20, -30, -20, -30, 20, -20, 20, -20, 30, 20, 30, 20, 20),
-                                       fill="#f5f5f5",
-                                       outline="#000000"))
+        self.body = self.canvas.create_polygon(
+            *self.t.t(30, 20, 30, -20, -30, -20, -30, 20, -20, 20, -20, 30, 20, 30, 20, 20),
+            fill=self.FILL_COLOR,
+            outline=self.OUTLINE_COLOR)
+        self.ids.append(self.body)
 
         self.set_bindings()
 
