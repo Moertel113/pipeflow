@@ -1,0 +1,5 @@
+type: SplineZetaPipe
+properties:
+  name: "default SplineZetaPipe"
+  flow_spline_values: [ 0.0,1.0,2.0,3.0 ]
+  zeta_spline_values: [ 1.0,2.0,1.0,0.0 ]

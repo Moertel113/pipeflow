@@ -12,7 +12,7 @@ component_types = {"ZetaPipe": model.component.ZetaPipe,
                    }
 
 component_mapping = {model.component.ZetaPipe: gui.network_components.ZetaPipe,
-                     model.component.SplineZetaPipe: None,
+                     model.component.SplineZetaPipe: gui.network_components.SplineZetaPipe,
                      model.component.HagenPoiseuillePipe: gui.network_components.HagenPoiseuillePipe,
                      model.component.FlowController: gui.network_components.FlowController,
                      model.component.Pump: gui.network_components.Pump,
@@ -37,10 +37,13 @@ def read_component(path_to_file):
             raise ComponentKeyError(f"missing keys {required if required else '{}'}, "
                                     f"unknown keys {unknown if unknown else '{}'}")
 
-        component_type = component_types[component_dict["type"]]
-        component_properties = component_dict["properties"]
+        if component_dict["type"] in component_types:
+            component_type = component_types[component_dict["type"]]
+        else:
+            raise ComponentKeyError(
+                f"{component_dict['type']} does not exist. Available components are: {component_types.keys()}")
 
-        print(f"type: {component_type}")
+        component_properties = component_dict["properties"]
 
         valid_property_keys = component_type.PROPERTIES
 
@@ -66,6 +69,6 @@ def add_component_from_file(canvas, path_to_file):
     except ComponentKeyError as error:
         tkinter.messagebox.showinfo("Error while reading file",
                                     f"An error appeared while reading the component file '{path_to_file}'. The keys are invalid: \n {error}")
-    except Exception:
+    except Exception as error:
         tkinter.messagebox.showinfo("Error while reading file",
-                                    f"The structure of file '{path_to_file}' seems invalid. See documentation to fix the issue")
+                                    f"The structure of file '{path_to_file}' seems invalid. See documentation to fix the issue \n {error}")

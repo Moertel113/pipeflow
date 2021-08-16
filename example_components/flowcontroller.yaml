@@ -1,0 +1,14 @@
+#
+# Config file of a graph component
+#
+
+# type of the component
+type: FlowController
+
+# properties of the component
+properties:
+  # name can be any string
+  name: "default FlowController"
+
+  # desired flow in m^3/s
+  volume_flow: 1.0

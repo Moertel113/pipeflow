@@ -1,0 +1,16 @@
+#
+# Config file of a graph component
+#
+
+# type of the component
+type: TJunction
+
+# properties of the component
+properties:
+  # name can be any string
+  name: "default TJunction"
+
+  # zeta values of the tree pipes
+  zeta_in: 1.0
+  zeta_out: 1.0
+  zeta_branch: 2.0

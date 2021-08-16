@@ -1,0 +1,19 @@
+#
+# Config file of a graph component
+#
+
+# type of the component
+type: HagenPoiseuillePipe
+
+# properties of the component
+properties:
+  # name can be any string
+  name: "default HagenPoiseullePipe"
+  # length in meters
+  length: 1.0
+  # diameter in meters
+  diameter: 0.3
+  # roughness in meters
+  roughness: 0.001
+  # additional zeta value
+  zeta: 0.0

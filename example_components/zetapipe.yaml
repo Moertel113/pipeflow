@@ -1,0 +1,4 @@
+type: ZetaPipe
+properties:
+  name: "default ZetaPipe"
+  zeta: 1

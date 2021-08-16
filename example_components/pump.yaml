@@ -1,0 +1,14 @@
+#
+# Config file of a graph component
+#
+
+# type of the component
+type: Pump
+
+# properties of the component
+properties:
+  # name can be any string
+  name: "default Pump"
+
+  # pressure in hPa
+  pressure: 1.0
