@@ -214,6 +214,10 @@ class FlowController(TwoNodeNetworkComponent):
         self.ids.append(self.canvas.create_oval(*self.t.t(-2, -2, 2, 2), fill="#333333"))
         self.ids.append(self.canvas.create_line(*self.t.t(-7, -10, 7, 10), fill="#333333"))
 
+    def create_node_handles(self, component):
+        # ovveride function to only allow one handle
+        self.add_subcomponent(NodeHandle(self.canvas, component.inlet, self.t.t(-30, 0)))
+
 
 class Pump(OneNodeNetworkComponent):
 
