@@ -9,13 +9,14 @@ import gui.component_parser
 from pathlib import Path
 import os
 
+
 class Application(tk.Frame):
     def __init__(self, scaling, **kwargs):
         self.root = tk.Tk()
         super().__init__(self.root, kwargs)
         self.scaling = scaling
         self.root.tk.call('tk', 'scaling', self.scaling)
-        self.root.title("Pipe Flow Alpha")
+        self.root.title("Pipeflow")
         default_font = tkFont.nametofont("TkDefaultFont")
         default_font.configure(size=12)
         self.root.option_add("*Font", default_font)
@@ -80,9 +81,7 @@ class MenuBar:
 
         print(f"adding component from file: {path_to_file}")
 
-        gui.component_parser.add_component_from_file(self.network_canvas,path_to_file)
-
-
+        gui.component_parser.add_component_from_file(self.network_canvas, path_to_file)
 
 
 class SubMenu(tk.Menu):
