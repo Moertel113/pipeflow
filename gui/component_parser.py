@@ -5,7 +5,7 @@ import tkinter.messagebox
 
 component_types = {"ZetaPipe": model.component.ZetaPipe,
                    "SplineZetaPipe": model.component.SplineZetaPipe,
-                   "HagenPoiseuillePipe": model.component.HagenPoiseuillePipe,
+                   "HagenPoiseuillePipe": model.component.DarcyWeissbachPipe,
                    "FlowController": model.component.FlowController,
                    "Pump": model.component.Pump,
                    "TJunction": model.component.TJunction
@@ -13,7 +13,7 @@ component_types = {"ZetaPipe": model.component.ZetaPipe,
 
 component_mapping = {model.component.ZetaPipe: gui.network_components.ZetaPipe,
                      model.component.SplineZetaPipe: gui.network_components.SplineZetaPipe,
-                     model.component.HagenPoiseuillePipe: gui.network_components.HagenPoiseuillePipe,
+                     model.component.DarcyWeissbachPipe: gui.network_components.DarcyWeissbachPipe,
                      model.component.FlowController: gui.network_components.FlowController,
                      model.component.Pump: gui.network_components.Pump,
                      model.component.TJunction: gui.network_components.TeePipe}

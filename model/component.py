@@ -108,18 +108,17 @@ class SplineZetaPipe(AbstractPipe):
         self.component_graph.add_edge(self.inlet, self.outlet, None, self.resistance_model)
 
 
-class HagenPoiseuillePipe(AbstractPipe):
-    PROPERTIES = {"name", "length", "diameter", "roughness", "zeta"}
+class DarcyWeissbachPipe(AbstractPipe):
+    PROPERTIES = {"name", "length", "diameter", "roughness"}
 
-    def __init__(self, component_graph, length, diameter, roughness, zeta):
+    def __init__(self, component_graph, length, diameter, roughness):
         self.properties = {"length": length,
                            "diameter": diameter,
-                           "roughness": roughness,
-                           "zeta": zeta}
+                           "roughness": roughness}
         super().__init__(component_graph, self.properties)
-        self.resistance_model = resistance_model.HagenPoiseuilleModel(self.properties,
-                                                                      component_graph.fluid_density,
-                                                                      component_graph.fluid_dyn_viscosity)
+        self.resistance_model = resistance_model.DarcyWeissbachModel(self.properties,
+                                                                     component_graph.fluid_density,
+                                                                     component_graph.fluid_dyn_viscosity)
         self.component_graph.add_edge(self.inlet, self.outlet, None, self.resistance_model)
 
 

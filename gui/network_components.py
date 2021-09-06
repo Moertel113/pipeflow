@@ -181,23 +181,23 @@ class SplineZetaPipe(TwoNodeNetworkComponent):
         self.create_node_handles(self.component)
 
 
-class HagenPoiseuillePipe(TwoNodeNetworkComponent):
+class DarcyWeissbachPipe(TwoNodeNetworkComponent):
 
     def __init__(self, canvas, position, **kwargs):
         super().__init__(canvas, position, **kwargs)
 
-        self.component = component.HagenPoiseuillePipe(canvas.component_graph, length=1, diameter=0.5, roughness=0.01,
-                                                       zeta=0)
-        # draw HP icon
-        size = 12
-        tt = CoordTransform((-size / 3, -17), 1, 0)
-        self.ids.append(self.canvas.create_line(*self.t.t(*tt.t(0, size, 0, 0))))
-        self.ids.append(self.canvas.create_line(*self.t.t(*tt.t(size / 3, size, size / 3, 0))))
-        self.ids.append(self.canvas.create_line(*self.t.t(*tt.t(0, size / 2, size / 3, size / 2))))
-        tt.translate((2 * size / 3, 0))
-        self.ids.append(
-            self.canvas.create_line(
-                *self.t.t(*tt.t(0, size / 2, size / 3, size / 2, size / 3, 0, 0, 0, 0, size))))
+        self.component = component.DarcyWeissbachPipe(canvas.component_graph, length=1, diameter=0.5, roughness=0.01)
+        # draw DW icon
+        char_h = 12
+        char_w = char_h / 3
+        tt = CoordTransform((-char_h / 3, -17), 1, 0)
+
+        self.ids.append(self.canvas.create_line(*self.t.t(*tt.t(0, 0, 0, char_h))))
+        self.ids.append(self.canvas.create_line(*self.t.t(*tt.t(
+            0, 0, char_w, 0, char_w, char_h, 0, char_h)), smooth=True))
+        tt.translate((2 * char_w, 0))
+        self.ids.append(self.canvas.create_line(*self.t.t(*tt.t(
+            0, 0, 0, char_h, char_w / 2, char_h / 2, char_w, char_h, char_w, 0))))
 
         self.create_node_handles(self.component)
 

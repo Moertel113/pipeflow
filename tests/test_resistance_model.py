@@ -75,8 +75,8 @@ class TestSplineZetaModel(unittest.TestCase):
 class TestHagenPoisseuilleModel(unittest.TestCase):
 
     def lambda_test(self, length, diameter, roughness, volume_flow, debug=False):
-        model = resistance_model.HagenPoiseuilleModel(
-            {"length": length, "diameter": diameter, "roughness": roughness, "zeta": 0},
+        model = resistance_model.DarcyWeissbachModel(
+            {"length": length, "diameter": diameter, "roughness": roughness},
             fluid_density=fluid_density_air,
             fluid_dyn_viscosity=fluid_dyn_viscosity_air)
         if debug:
@@ -106,52 +106,52 @@ class TestHagenPoisseuilleModel(unittest.TestCase):
 
     def test_1(self):
         # default pipe
-        model = resistance_model.HagenPoiseuilleModel({"length": 1, "diameter": 1, "roughness": 0.001, "zeta": 0},
-                                                      fluid_density=fluid_density_air,
-                                                      fluid_dyn_viscosity=fluid_dyn_viscosity_air)
-        self.assertAlmostEqual(0.022, model.calculate_r(pressure_difference=0.1, volume_flow=1), places=3)
+        model = resistance_model.DarcyWeissbachModel({"length": 1, "diameter": 1, "roughness": 0.001},
+                                                     fluid_density=fluid_density_air,
+                                                     fluid_dyn_viscosity=fluid_dyn_viscosity_air)
+        self.assertAlmostEqual(0.037, model.calculate_r(pressure_difference=0.1, volume_flow=1), places=3)
 
     def test_2(self):
         # double length
-        model_a = resistance_model.HagenPoiseuilleModel({"length": 1, "diameter": 1, "roughness": 0.001, "zeta": 0},
-                                                        fluid_density=fluid_density_air,
-                                                        fluid_dyn_viscosity=fluid_dyn_viscosity_air)
-        model_b = resistance_model.HagenPoiseuilleModel({"length": 2, "diameter": 1, "roughness": 0.001, "zeta": 0},
-                                                        fluid_density=fluid_density_air,
-                                                        fluid_dyn_viscosity=fluid_dyn_viscosity_air)
+        model_a = resistance_model.DarcyWeissbachModel({"length": 1, "diameter": 1, "roughness": 0.001},
+                                                       fluid_density=fluid_density_air,
+                                                       fluid_dyn_viscosity=fluid_dyn_viscosity_air)
+        model_b = resistance_model.DarcyWeissbachModel({"length": 2, "diameter": 1, "roughness": 0.001},
+                                                       fluid_density=fluid_density_air,
+                                                       fluid_dyn_viscosity=fluid_dyn_viscosity_air)
         # the resistance should double
         self.assertEqual(model_a.calculate_r(pressure_difference=1, volume_flow=1) * 2,
                          model_b.calculate_r(pressure_difference=0.1, volume_flow=1))
 
     def test_3(self):
         # double diameter
-        model_a = resistance_model.HagenPoiseuilleModel({"length": 1, "diameter": 1, "roughness": 0.001, "zeta": 0},
-                                                        fluid_density=fluid_density_air,
-                                                        fluid_dyn_viscosity=fluid_dyn_viscosity_air)
-        model_b = resistance_model.HagenPoiseuilleModel({"length": 1, "diameter": 2, "roughness": 0.001, "zeta": 0},
-                                                        fluid_density=fluid_density_air,
-                                                        fluid_dyn_viscosity=fluid_dyn_viscosity_air)
+        model_a = resistance_model.DarcyWeissbachModel({"length": 1, "diameter": 1, "roughness": 0.001},
+                                                       fluid_density=fluid_density_air,
+                                                       fluid_dyn_viscosity=fluid_dyn_viscosity_air)
+        model_b = resistance_model.DarcyWeissbachModel({"length": 1, "diameter": 2, "roughness": 0.001},
+                                                       fluid_density=fluid_density_air,
+                                                       fluid_dyn_viscosity=fluid_dyn_viscosity_air)
         # the resistance should decrease
         self.assertGreater(model_a.calculate_r(pressure_difference=1, volume_flow=1),
                            model_b.calculate_r(pressure_difference=1, volume_flow=1))
 
     def test_4(self):
         # lower roughness
-        model_a = resistance_model.HagenPoiseuilleModel({"length": 1, "diameter": 1, "roughness": 0.001, "zeta": 0},
-                                                        fluid_density=fluid_density_air,
-                                                        fluid_dyn_viscosity=fluid_dyn_viscosity_air)
-        model_b = resistance_model.HagenPoiseuilleModel({"length": 1, "diameter": 1, "roughness": 0.0001, "zeta": 0},
-                                                        fluid_density=fluid_density_air,
-                                                        fluid_dyn_viscosity=fluid_dyn_viscosity_air)
+        model_a = resistance_model.DarcyWeissbachModel({"length": 1, "diameter": 1, "roughness": 0.001},
+                                                       fluid_density=fluid_density_air,
+                                                       fluid_dyn_viscosity=fluid_dyn_viscosity_air)
+        model_b = resistance_model.DarcyWeissbachModel({"length": 1, "diameter": 1, "roughness": 0.0001},
+                                                       fluid_density=fluid_density_air,
+                                                       fluid_dyn_viscosity=fluid_dyn_viscosity_air)
         # the resistance should decrease
         self.assertGreater(model_a.calculate_r(pressure_difference=1, volume_flow=5),
                            model_b.calculate_r(pressure_difference=1, volume_flow=5))
 
     def test_5(self):
         # reverse flow
-        model_a = resistance_model.HagenPoiseuilleModel({"length": 1, "diameter": 1, "roughness": 0.001, "zeta": 0},
-                                                        fluid_density=fluid_density_air,
-                                                        fluid_dyn_viscosity=fluid_dyn_viscosity_air)
+        model_a = resistance_model.DarcyWeissbachModel({"length": 1, "diameter": 1, "roughness": 0.001},
+                                                       fluid_density=fluid_density_air,
+                                                       fluid_dyn_viscosity=fluid_dyn_viscosity_air)
         # the resistance should decrease
         self.assertAlmostEqual(model_a.calculate_r(pressure_difference=1, volume_flow=-1),
                                model_a.calculate_r(pressure_difference=1, volume_flow=1))

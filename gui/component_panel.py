@@ -16,7 +16,7 @@ class ComponentPanel(tk.Frame):
 
         components = [ComponentIcon(self, gui.network_components.ZetaPipe),
                       ComponentIcon(self, gui.network_components.SplineZetaPipe),
-                      ComponentIcon(self, gui.network_components.HagenPoiseuillePipe),
+                      ComponentIcon(self, gui.network_components.DarcyWeissbachPipe),
                       ComponentIcon(self, gui.network_components.FlowController),
                       ComponentIcon(self, gui.network_components.TeePipe),
                       ComponentIcon(self, gui.network_components.Pump)

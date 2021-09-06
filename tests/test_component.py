@@ -57,7 +57,7 @@ class TestComponentsHagenPoiseuillePipe(unittest.TestCase):
     def test_0(self):
         # check pressure declaration
         cg = cp.ComponentGraph(fluid_density, fluid_dyn_viscosity)
-        a = cp.HagenPoiseuillePipe(cg, length=1, diameter=1, roughness=0.001, zeta=0)
+        a = cp.DarcyWeissbachPipe(cg, length=1, diameter=1, roughness=0.001)
         cg.set_node_pressure(a.inlet, 0.1)
         cg.solve()
 
@@ -66,17 +66,17 @@ class TestComponentsHagenPoiseuillePipe(unittest.TestCase):
     def test_1(self):
         # default pipe
         cg = cp.ComponentGraph(fluid_density, fluid_dyn_viscosity)
-        a = cp.HagenPoiseuillePipe(cg, length=1, diameter=1, roughness=0.001, zeta=0)
+        a = cp.DarcyWeissbachPipe(cg, length=1, diameter=1, roughness=0.001)
         cg.set_node_pressure(a.inlet, 0.1)
         cg.solve()
 
-        self.assertAlmostEqual(2.188084599753305, cg.get_volume_flow(a.get_edge()))
+        self.assertAlmostEqual(1.6801568820113095, cg.get_volume_flow(a.get_edge()))
 
     def test_2(self):
         # longer pipe
         cg = cp.ComponentGraph(fluid_density, fluid_dyn_viscosity)
-        a = cp.HagenPoiseuillePipe(cg, length=1, diameter=1, roughness=0.001, zeta=0)
-        b = cp.HagenPoiseuillePipe(cg, length=2, diameter=1, roughness=0.001, zeta=0)
+        a = cp.DarcyWeissbachPipe(cg, length=1, diameter=1, roughness=0.001)
+        b = cp.DarcyWeissbachPipe(cg, length=2, diameter=1, roughness=0.001)
         cg.set_node_pressure(a.inlet, 0.1)
         cg.set_node_pressure(b.inlet, 0.1)
         cg.solve()
@@ -86,30 +86,19 @@ class TestComponentsHagenPoiseuillePipe(unittest.TestCase):
     def test_3(self):
         # larger diameter pipe
         cg = cp.ComponentGraph(fluid_density, fluid_dyn_viscosity)
-        a = cp.HagenPoiseuillePipe(cg, length=1, diameter=1, roughness=0.001, zeta=0)
-        b = cp.HagenPoiseuillePipe(cg, length=1, diameter=2, roughness=0.001, zeta=0)
+        a = cp.DarcyWeissbachPipe(cg, length=1, diameter=1, roughness=0.001)
+        b = cp.DarcyWeissbachPipe(cg, length=1, diameter=2, roughness=0.001)
         cg.set_node_pressure(a.inlet, 0.1)
         cg.set_node_pressure(b.inlet, 0.1)
         cg.solve()
 
         self.assertLess(cg.get_volume_flow(a.get_edge()), cg.get_volume_flow(b.get_edge()))
 
-    def test_4(self):
-        # greater zeta pipe
-        cg = cp.ComponentGraph(fluid_density, fluid_dyn_viscosity)
-        a = cp.HagenPoiseuillePipe(cg, length=1, diameter=1, roughness=0.001, zeta=0)
-        b = cp.HagenPoiseuillePipe(cg, length=1, diameter=1, roughness=0.001, zeta=1)
-        cg.set_node_pressure(a.inlet, 0.1)
-        cg.set_node_pressure(b.inlet, 0.1)
-        cg.solve()
-
-        self.assertGreater(cg.get_volume_flow(a.get_edge()), cg.get_volume_flow(b.get_edge()))
-
     def test_5(self):
         # reverse
         cg = cp.ComponentGraph(fluid_density, fluid_dyn_viscosity)
-        a = cp.HagenPoiseuillePipe(cg, length=1, diameter=1, roughness=0.001, zeta=0)
-        b = cp.HagenPoiseuillePipe(cg, length=1, diameter=1, roughness=0.001, zeta=0)
+        a = cp.DarcyWeissbachPipe(cg, length=1, diameter=1, roughness=0.001)
+        b = cp.DarcyWeissbachPipe(cg, length=1, diameter=1, roughness=0.001)
         cg.set_node_pressure(a.inlet, 0.1)
         cg.set_node_pressure(b.outlet, 0.1)
         cg.solve()

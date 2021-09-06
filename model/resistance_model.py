@@ -74,12 +74,12 @@ class SplineZetaModel(ResistanceModelInterface):
         return (8 * self.fluid_density * self.spline(volume_flow)) / (math.pi ** 2)
 
 
-class HagenPoiseuilleModel(ResistanceModelInterface):
+class DarcyWeissbachModel(ResistanceModelInterface):
     # transition region of laminar to turbulent flow
     RE_KRIT = 3000
 
     def __init__(self, properties, fluid_density, fluid_dyn_viscosity):
-        super(HagenPoiseuilleModel, self).__init__(properties)
+        super(DarcyWeissbachModel, self).__init__(properties)
         self.fluid_density = fluid_density
         self.fluid_dyn_viscosity = fluid_dyn_viscosity
 
@@ -134,9 +134,9 @@ class HagenPoiseuilleModel(ResistanceModelInterface):
         :param volume_flow: volume_flow of edge
         :return: hydraulic resistance
         """
-        hyd_r = (8 * self.fluid_density) / (math.pi ** 2) * (
-                self.properties["zeta"] + self._calculate_lambda(volume_flow) * (
-                self.properties["length"] / self.properties["diameter"] ** 5))
+
+        hyd_r = (16 * self._calculate_lambda(volume_flow) * self.properties["length"]) /\
+                (math.pi ** 2 * self.properties["diameter"] ** 4)
         return hyd_r
 
 
