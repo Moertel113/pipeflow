@@ -9,6 +9,8 @@ import gui.component_parser
 from pathlib import Path
 import os
 
+VERSION = 1.0
+
 
 class Application(tk.Frame):
     def __init__(self, scaling, **kwargs):
@@ -16,7 +18,7 @@ class Application(tk.Frame):
         super().__init__(self.root, kwargs)
         self.scaling = scaling
         self.root.tk.call('tk', 'scaling', self.scaling)
-        self.root.title("Pipeflow")
+        self.root.title(f"Pipeflow {VERSION}")
         default_font = tkFont.nametofont("TkDefaultFont")
         default_font.configure(size=12)
         self.root.option_add("*Font", default_font)
