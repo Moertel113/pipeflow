@@ -3,7 +3,7 @@
 #
 
 # type of the component
-type: HagenPoiseuillePipe
+type: DarcyWeissbachPipe
 
 # properties of the component
 properties:

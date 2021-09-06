@@ -10,25 +10,33 @@ class TestZetaModel(unittest.TestCase):
 
     def test_1(self):
         # simple value
-        model = resistance_model.ZetaModel({"zeta": 1}, fluid_density_air)
+        model = resistance_model.ZetaModel({"zeta": 1, "diameter": 1}, fluid_density_air)
 
         self.assertAlmostEqual(0.976, model.calculate_r(pressure_difference=1, volume_flow=1), places=3)
 
     def test_2(self):
         # linear correlation
-        model_a = resistance_model.ZetaModel({"zeta": 1}, fluid_density_air)
-        model_b = resistance_model.ZetaModel({"zeta": 2}, fluid_density_air)
+        model_a = resistance_model.ZetaModel({"zeta": 1, "diameter": 1}, fluid_density_air)
+        model_b = resistance_model.ZetaModel({"zeta": 2, "diameter": 1}, fluid_density_air)
 
         self.assertAlmostEqual(model_a.calculate_r(pressure_difference=1, volume_flow=1) * 2,
                                model_b.calculate_r(pressure_difference=1, volume_flow=1))
 
     def test_3(self):
         # reverse
-        model_a = resistance_model.ZetaModel({"zeta": 1}, fluid_density_air)
-        model_b = resistance_model.ZetaModel({"zeta": 1}, fluid_density_air)
+        model_a = resistance_model.ZetaModel({"zeta": 1, "diameter": 1}, fluid_density_air)
+        model_b = resistance_model.ZetaModel({"zeta": 1, "diameter": 1}, fluid_density_air)
 
         self.assertAlmostEqual(model_a.calculate_r(pressure_difference=-1, volume_flow=-1),
                                model_b.calculate_r(pressure_difference=1, volume_flow=1))
+
+    def test_4(self):
+        # changing diameter
+        model_a = resistance_model.ZetaModel({"zeta": 1, "diameter": 1}, fluid_density_air)
+        model_b = resistance_model.ZetaModel({"zeta": 1, "diameter": 2}, fluid_density_air)
+
+        self.assertGreater(model_a.calculate_r(pressure_difference=1, volume_flow=1),
+                           model_b.calculate_r(pressure_difference=1, volume_flow=1))
 
 
 class TestSplineZetaModel(unittest.TestCase):

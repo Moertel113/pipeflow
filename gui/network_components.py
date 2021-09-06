@@ -146,7 +146,7 @@ class ZetaPipe(TwoNodeNetworkComponent):
     def __init__(self, canvas, position, **kwargs):
         super().__init__(canvas, position, **kwargs)
 
-        self.component = component.ZetaPipe(canvas.component_graph, 1)
+        self.component = component.ZetaPipe(canvas.component_graph, 1, 1)
 
         # draw zeta icon
         size = 12

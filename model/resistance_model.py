@@ -27,7 +27,7 @@ class ZetaModel(ResistanceModelInterface):
         :param volume_flow:
         :return: hydraulic resistance
         """
-        return (8 * self.fluid_density * self.properties["zeta"]) / (math.pi ** 2)
+        return (8 * self.fluid_density * self.properties["zeta"]) / (math.pi ** 2*self.properties["diameter"]**4)
 
 
 class InvalidSplineDimensionsError(Exception):

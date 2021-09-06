@@ -87,10 +87,10 @@ class AbstractPipe(Component):
 
 
 class ZetaPipe(AbstractPipe):
-    PROPERTIES = {"name", "zeta"}
+    PROPERTIES = {"name", "zeta", "diameter"}
 
-    def __init__(self, component_graph, zeta):
-        self.properties = {"zeta": zeta}
+    def __init__(self, component_graph, zeta, diameter):
+        self.properties = {"zeta": zeta, "diameter": diameter}
         super().__init__(component_graph, self.properties)
         self.resistance_model = resistance_model.ZetaModel(self.properties, fluid_density=component_graph.fluid_density)
         self.component_graph.add_edge(self.inlet, self.outlet, None, self.resistance_model)

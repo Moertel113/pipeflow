@@ -17,7 +17,7 @@ class TestComponentParser(unittest.TestCase):
 
     def test_zetapipe(self):
         component = read_component("test_components/zetapipe.yaml")
-        self.assertEqual((model.component.ZetaPipe, {"name": "default ZetaPipe", "zeta": 1}), component)
+        self.assertEqual((model.component.ZetaPipe, {"name": "default ZetaPipe", "zeta": 1, "diameter": 1}), component)
 
     def test_zetapipe_key_unknown(self):
         with self.assertRaises(gui.component_parser.ComponentKeyError):
