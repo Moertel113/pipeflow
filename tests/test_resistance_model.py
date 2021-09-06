@@ -44,38 +44,44 @@ class TestSplineZetaModel(unittest.TestCase):
     def test_spline_1(self):
         # empty
         with self.assertRaises(resistance_model.InvalidSplineDimensionsError):
-            resistance_model.SplineZetaModel({"flow_spline_values": [], "zeta_spline_values": []}, fluid_density_air)
+            resistance_model.SplineZetaModel({"reynold_spline_values": [], "zeta_spline_values": []}, fluid_density_air,
+                                             fluid_dyn_viscosity_air)
 
     def test_spline_2(self):
         # single spline
         with self.assertRaises(resistance_model.InvalidSplineDimensionsError):
-            resistance_model.SplineZetaModel({"flow_spline_values": [0], "zeta_spline_values": [1]}, fluid_density_air)
+            resistance_model.SplineZetaModel({"reynold_spline_values": [0], "zeta_spline_values": [1]},
+                                             fluid_density_air, fluid_dyn_viscosity_air)
 
     def test_spline_3(self):
         # wrong dimension
         with self.assertRaises(resistance_model.InvalidSplineDimensionsError):
-            resistance_model.SplineZetaModel({"flow_spline_values": [0, 0], "zeta_spline_values": [1]},
-                                             fluid_density_air)
+            resistance_model.SplineZetaModel(
+                {"diameter": 1, "reynold_spline_values": [0, 0], "zeta_spline_values": [1]},
+                fluid_density_air, fluid_dyn_viscosity_air)
 
     def test_spline_4(self):
         # simple spline
-        model = resistance_model.SplineZetaModel({"flow_spline_values": [0, 1], "zeta_spline_values": [0, 1]},
-                                                 fluid_density_air)
+        model = resistance_model.SplineZetaModel(
+            {"diameter": 1, "reynold_spline_values": [0, 1], "zeta_spline_values": [0, 1]},
+            fluid_density_air, fluid_dyn_viscosity_air)
 
         x = [-1, 0, 0.5, 1, 2]
-        y = [0.0, 0.0, 0.625, 1.0, 1.0]
+        y = [0.0, 0.0, 0.5849886123096018, 1.0, 1.0]
 
         self.assertEqual(y, [model.spline(i) for i in x])
 
     def test_calculate_r_1(self):
-        model = resistance_model.SplineZetaModel({"flow_spline_values": [0, 1], "zeta_spline_values": [0, 1]},
-                                                 fluid_density_air)
+        model = resistance_model.SplineZetaModel(
+            {"diameter": 1, "reynold_spline_values": [0, 1], "zeta_spline_values": [0, 1]},
+            fluid_density_air, fluid_dyn_viscosity_air)
 
         self.assertAlmostEqual(0, model.calculate_r(pressure_difference=1, volume_flow=0))
 
     def test_calculate_r_2(self):
-        model = resistance_model.SplineZetaModel({"flow_spline_values": [0, 1], "zeta_spline_values": [0, 1]},
-                                                 fluid_density_air)
+        model = resistance_model.SplineZetaModel(
+            {"diameter": 1, "reynold_spline_values": [0, 1], "zeta_spline_values": [0, 1]},
+            fluid_density_air, fluid_dyn_viscosity_air)
 
         self.assertAlmostEqual(1.0, model.calculate_r(pressure_difference=1, volume_flow=1), places=1)
 

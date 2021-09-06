@@ -27,7 +27,7 @@ class ZetaModel(ResistanceModelInterface):
         :param volume_flow:
         :return: hydraulic resistance
         """
-        return (8 * self.fluid_density * self.properties["zeta"]) / (math.pi ** 2*self.properties["diameter"]**4)
+        return (8 * self.fluid_density * self.properties["zeta"]) / (math.pi ** 2 * self.properties["diameter"] ** 4)
 
 
 class InvalidSplineDimensionsError(Exception):
@@ -37,20 +37,21 @@ class InvalidSplineDimensionsError(Exception):
 
 class SplineZetaModel(ResistanceModelInterface):
 
-    def __init__(self, properties, fluid_density):
+    def __init__(self, properties, fluid_density, fluid_dyn_viscosity):
         super(SplineZetaModel, self).__init__({})
         self.fluid_density = fluid_density
-
+        self.fluid_dyn_viscosity = fluid_dyn_viscosity
         self.properties = properties
 
-        if len(self.properties["flow_spline_values"]) < 2:
-            raise InvalidSplineDimensionsError("flow_values_array must have at least 2 elements")
+        if len(self.properties["reynold_spline_values"]) < 2:
+            raise InvalidSplineDimensionsError("reynolds_values_array must have at least 2 elements")
         if len(self.properties["zeta_spline_values"]) < 2:
             raise InvalidSplineDimensionsError("zeta_values_array must have at least 2 elements")
-        if len(self.properties["flow_spline_values"]) != len(self.properties["zeta_spline_values"]):
-            raise InvalidSplineDimensionsError("zeta_values_array and flow_values_array should have the same dimension")
+        if len(self.properties["reynold_spline_values"]) != len(self.properties["zeta_spline_values"]):
+            raise InvalidSplineDimensionsError(
+                "zeta_values_array and reynolds_values_array should have the same dimension")
 
-        self.spline = self.interextra(self.properties["flow_spline_values"], self.properties["zeta_spline_values"])
+        self.spline = self.interextra(self.properties["reynold_spline_values"], self.properties["zeta_spline_values"])
 
     def interextra(self, x, y):
         inter = Akima1DInterpolator(x, y)
@@ -71,7 +72,9 @@ class SplineZetaModel(ResistanceModelInterface):
         :param volume_flow:
         :return: hydraulic resistance
         """
-        return (8 * self.fluid_density * self.spline(volume_flow)) / (math.pi ** 2)
+        v = (4 * abs(volume_flow)) / (math.pi * self.properties["diameter"] ** 2)
+        reynold = v * self.properties["diameter"] / self.fluid_dyn_viscosity
+        return (8 * self.fluid_density * self.spline(reynold)) / (math.pi ** 2)
 
 
 class DarcyWeissbachModel(ResistanceModelInterface):
@@ -135,7 +138,7 @@ class DarcyWeissbachModel(ResistanceModelInterface):
         :return: hydraulic resistance
         """
 
-        hyd_r = (16 * self._calculate_lambda(volume_flow) * self.properties["length"]) /\
+        hyd_r = (16 * self._calculate_lambda(volume_flow) * self.properties["length"]) / \
                 (math.pi ** 2 * self.properties["diameter"] ** 4)
         return hyd_r
 

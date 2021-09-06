@@ -163,7 +163,9 @@ class SplineZetaPipe(TwoNodeNetworkComponent):
     def __init__(self, canvas, position, **kwargs):
         super().__init__(canvas, position, **kwargs)
 
-        self.component = component.SplineZetaPipe(canvas.component_graph, [-1, 0, 1], [1, 2, 3])
+        self.component = component.SplineZetaPipe(canvas.component_graph, 1,
+                                                  [2.2000e+04, 6.9178e+04, 2.4773e+05, 4.2274e+05, 5.5000e+05],
+                                                  [1.5972e+00, 1.3255e+00, 1.2471e+00, 1.2332e+00, 1.2738e+00])
 
         # draw zeta icon
         size = 12

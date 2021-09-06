@@ -84,7 +84,7 @@ class PropertyEditor(tk.Frame):
 
             if property == "name":
                 value = str(raw_value)
-            elif property == "flow_spline_values" or property == "zeta_spline_values":
+            elif property == "reynold_spline_values" or property == "zeta_spline_values":
                 try:
                     value = [float(i) for i in raw_value[1:-1].split(",")]
                 except ValueError as e:
