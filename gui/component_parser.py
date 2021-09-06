@@ -7,7 +7,7 @@ component_types = {"ZetaPipe": model.component.ZetaPipe,
                    "SplineZetaPipe": model.component.SplineZetaPipe,
                    "HagenPoiseuillePipe": model.component.DarcyWeissbachPipe,
                    "FlowController": model.component.FlowController,
-                   "Pump": model.component.Pump,
+                   "Pump": model.component.PressureSource,
                    "TJunction": model.component.TJunction
                    }
 
@@ -15,7 +15,7 @@ component_mapping = {model.component.ZetaPipe: gui.network_components.ZetaPipe,
                      model.component.SplineZetaPipe: gui.network_components.SplineZetaPipe,
                      model.component.DarcyWeissbachPipe: gui.network_components.DarcyWeissbachPipe,
                      model.component.FlowController: gui.network_components.FlowController,
-                     model.component.Pump: gui.network_components.Pump,
+                     model.component.PressureSource: gui.network_components.PressureSource,
                      model.component.TJunction: gui.network_components.TeePipe}
 
 keys = {"type", "properties"}

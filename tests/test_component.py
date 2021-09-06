@@ -150,17 +150,17 @@ class TestComponentFlowController(unittest.TestCase):
         self.assertAlmostEqual(0.716, cg.get_volume_flow(a.get_edge()), places=3)
 
 
-class TestComponentPump(unittest.TestCase):
+class TestComponentPressureSource(unittest.TestCase):
 
     def test_1(self):
         cg = cp.ComponentGraph(fluid_density, fluid_dyn_viscosity)
-        a = cp.Pump(cg, 1)
+        a = cp.PressureSource(cg, 1)
 
         self.assertAlmostEqual(1.00, cg.get_node_pressure(a.node), places=3)
 
     def test_2(self):
         cg = cp.ComponentGraph(fluid_density, fluid_dyn_viscosity)
-        a = cp.Pump(cg, 0.1)
+        a = cp.PressureSource(cg, 0.1)
         b = cp.ZetaPipe(cg, 1, diameter=1)
         cg.connect(a.node, b.inlet)
         cg.solve()
@@ -242,7 +242,7 @@ class TestComponentCombinations(unittest.TestCase):
     def test_7(self):
         # test solve
         cg = cp.ComponentGraph(fluid_density, fluid_dyn_viscosity)
-        a = cp.Pump(cg, 1)
+        a = cp.PressureSource(cg, 1)
         b = cp.ZetaPipe(cg, 1, diameter=1)
         cg.connect(a.node, b.inlet)
         cg.solve()
@@ -252,7 +252,7 @@ class TestComponentCombinations(unittest.TestCase):
     def test_8(self):
         # test multiple solves
         cg = cp.ComponentGraph(fluid_density, fluid_dyn_viscosity)
-        a = cp.Pump(cg, 1)
+        a = cp.PressureSource(cg, 1)
         b = cp.ZetaPipe(cg, 1, diameter=1)
         cg.connect(a.node, b.inlet)
         cg.solve()
@@ -263,7 +263,7 @@ class TestComponentCombinations(unittest.TestCase):
     def test_9(self):
         # test multiple solves with changes
         cg = cp.ComponentGraph(fluid_density, fluid_dyn_viscosity)
-        a = cp.Pump(cg, 1)
+        a = cp.PressureSource(cg, 1)
         b = cp.ZetaPipe(cg, 1, diameter=1)
         cg.connect(a.node, b.inlet)
         cg.solve()

@@ -14,7 +14,7 @@ class ComponentGraph(flow_graph.FlowGraph):
 
         def set_knowns(node):
             for c in self.components:
-                if isinstance(c, Pump):
+                if isinstance(c, PressureSource):
                     if c.node == node:
                         return
             self.set_node_pressure(node, None)
@@ -28,7 +28,7 @@ class ComponentGraph(flow_graph.FlowGraph):
 
         def set_knowns(node):
             for c in self.components:
-                if isinstance(c, Pump):
+                if isinstance(c, PressureSource):
                     if c.node == node:
                         return
             self.set_node_pressure(node, 0)
@@ -135,7 +135,7 @@ class FlowController(AbstractPipe):
                                           self.properties))
 
 
-class Pump(Component):
+class PressureSource(Component):
     PROPERTIES = {"name", "pressure"}
 
     def __init__(self, component_graph, pressure):

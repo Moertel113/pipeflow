@@ -221,12 +221,12 @@ class FlowController(TwoNodeNetworkComponent):
         self.add_subcomponent(NodeHandle(self.canvas, component.inlet, self.t.t(-30, 0)))
 
 
-class Pump(OneNodeNetworkComponent):
+class PressureSource(OneNodeNetworkComponent):
 
     def __init__(self, canvas, position, **kwargs):
         super().__init__(canvas, position, **kwargs)
 
-        self.component = component.Pump(canvas.component_graph, 1)
+        self.component = component.PressureSource(canvas.component_graph, 1)
         # draw symbol
         size = 12
         tt = CoordTransform((-size / 2, -size / 2), 1, 0)

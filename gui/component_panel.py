@@ -19,7 +19,7 @@ class ComponentPanel(tk.Frame):
                       ComponentIcon(self, gui.network_components.DarcyWeissbachPipe),
                       ComponentIcon(self, gui.network_components.FlowController),
                       ComponentIcon(self, gui.network_components.TeePipe),
-                      ComponentIcon(self, gui.network_components.Pump)
+                      ComponentIcon(self, gui.network_components.PressureSource)
                       ]
 
         row = 1

@@ -3,7 +3,7 @@
 #
 
 # type of the component
-type: Pump
+type: PressureSource
 
 # properties of the component
 properties:
