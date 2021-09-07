@@ -123,7 +123,7 @@ class TestHagenPoisseuilleModel(unittest.TestCase):
         model = resistance_model.DarcyWeissbachModel({"length": 1, "diameter": 1, "roughness": 0.001},
                                                      fluid_density=fluid_density_air,
                                                      fluid_dyn_viscosity=fluid_dyn_viscosity_air)
-        self.assertAlmostEqual(0.037, model.calculate_r(pressure_difference=0.1, volume_flow=1), places=3)
+        self.assertAlmostEqual(0.022, model.calculate_r(pressure_difference=0.1, volume_flow=1), places=3)
 
     def test_2(self):
         # double length

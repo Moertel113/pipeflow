@@ -70,7 +70,7 @@ class TestComponentsHagenPoiseuillePipe(unittest.TestCase):
         cg.set_node_pressure(a.inlet, 0.1)
         cg.solve()
 
-        self.assertAlmostEqual(1.6801568820113095, cg.get_volume_flow(a.get_edge()))
+        self.assertAlmostEqual(2.1880845997533047, cg.get_volume_flow(a.get_edge()))
 
     def test_2(self):
         # longer pipe

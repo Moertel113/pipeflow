@@ -138,8 +138,8 @@ class DarcyWeissbachModel(ResistanceModelInterface):
         :return: hydraulic resistance
         """
 
-        hyd_r = (16 * self._calculate_lambda(volume_flow) * self.properties["length"]) / \
-                (math.pi ** 2 * self.properties["diameter"] ** 4)
+        hyd_r = (8 * self.fluid_density * self._calculate_lambda(volume_flow) * self.properties["length"]) / \
+                (math.pi ** 2 * self.properties["diameter"] ** 5)
         return hyd_r
 
 
@@ -176,7 +176,7 @@ class TempTJunctionModel(ResistanceModelInterface):
         :return: hydraulic resistance
         """
         return (8 * self.fluid_density * self.properties[f"zeta_{self.key}"]) / (
-                    math.pi ** 2 * self.properties[f"diameter_{self.key}"] ** 4)
+                math.pi ** 2 * self.properties[f"diameter_{self.key}"] ** 4)
 
 
 class NoResistance(ResistanceModelInterface):
