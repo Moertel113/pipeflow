@@ -169,7 +169,8 @@ class TempTJunctionModel(ResistanceModelInterface):
         self.key = key
 
     def calculate_r(self, pressure_difference, volume_flow):
-        return (8 * self.fluid_density * self.properties[self.key]) / (math.pi ** 2)
+        return (8 * self.fluid_density * self.properties[f"zeta_{self.key}"]) / (
+                    math.pi ** 2 * self.properties[f"diameter_{self.key}"] ** 4)
 
 
 class NoResistance(ResistanceModelInterface):

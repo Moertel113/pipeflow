@@ -5,10 +5,10 @@ import tkinter.messagebox
 
 component_types = {"ZetaPipe": model.component.ZetaPipe,
                    "SplineZetaPipe": model.component.SplineZetaPipe,
-                   "HagenPoiseuillePipe": model.component.DarcyWeissbachPipe,
+                   "DarcyWeissbachPipe": model.component.DarcyWeissbachPipe,
                    "FlowController": model.component.FlowController,
-                   "Pump": model.component.PressureSource,
-                   "TJunction": model.component.TJunction
+                   "PressureSource": model.component.PressureSource,
+                   "TeePipe": model.component.TeePipe
                    }
 
 component_mapping = {model.component.ZetaPipe: gui.network_components.ZetaPipe,
@@ -16,7 +16,7 @@ component_mapping = {model.component.ZetaPipe: gui.network_components.ZetaPipe,
                      model.component.DarcyWeissbachPipe: gui.network_components.DarcyWeissbachPipe,
                      model.component.FlowController: gui.network_components.FlowController,
                      model.component.PressureSource: gui.network_components.PressureSource,
-                     model.component.TJunction: gui.network_components.TeePipe}
+                     model.component.TeePipe: gui.network_components.TeePipe}
 
 keys = {"type", "properties"}
 

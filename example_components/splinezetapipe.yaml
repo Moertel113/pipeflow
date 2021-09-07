@@ -1,5 +1,18 @@
+#
+# This files describes a component
+# The component can be imported via the gui "File>Import Component from File"
+# This file is written in the YAML-Language see https://en.wikipedia.org/wiki/YAML
+#
+#
+# type describes type of pipe and its resistance model. Available options are ZetaPipe, SplineZetaPipe, DarcyWeissbachPipe, FlowController, Pump and TeePipe
 type: SplineZetaPipe
+# here the properties of the pipe are described. These change for different types of pipes
 properties:
-  name: "default SplineZetaPipe"
+  # name of the pipe, this can be any string
+  name: "example SplineZetaPipe"
+  # diameter of the pipe in m
+  diameter: 1
+  # reynolds numbers list
   reynold_spline_values: [2.2000e+04,6.9178e+04,2.4773e+05,4.2274e+05,5.5000e+05]
+  # zeta values list in relation of reynolds numbers
   zeta_spline_values: [1.5972e+00,1.3255e+00,1.2471e+00,1.2332e+00,1.2738e+00]

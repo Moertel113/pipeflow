@@ -1,19 +1,19 @@
 #
-# Config file of a graph component
+# This files describes a component
+# The component can be imported via the gui "File>Import Component from File"
+# This file is written in the YAML-Language see https://en.wikipedia.org/wiki/YAML
 #
-
-# type of the component
+#
+# type describes type of pipe and its resistance model. Available options are ZetaPipe, SplineZetaPipe, DarcyWeissbachPipe, FlowController, Pump and TeePipe
 type: DarcyWeissbachPipe
 
-# properties of the component
+# here the properties of the pipe are described. These change for different types of pipes
 properties:
-  # name can be any string
-  name: "default HagenPoiseullePipe"
+  # name of the pipe, this can be any string
+  name: "example DarcyWeissbachPipe"
   # length in meters
   length: 1.0
   # diameter in meters
   diameter: 0.3
-  # roughness in meters
+  # absolute roughness k in m
   roughness: 0.001
-  # additional zeta value
-  zeta: 0.0

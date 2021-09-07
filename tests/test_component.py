@@ -172,7 +172,7 @@ class TestComponentTJunction(unittest.TestCase):
 
     def test_1(self):
         cg = cp.ComponentGraph(fluid_density, fluid_dyn_viscosity)
-        a = cp.TJunction(cg)
+        a = cp.TeePipe(cg)
         cg.set_node_pressure(a.inlet, 1)
         cg.solve()
         self.assertAlmostEqual(-cg.get_volume_flow(a.get_branch_edge()), cg.get_volume_flow(a.get_outlet_edge()))

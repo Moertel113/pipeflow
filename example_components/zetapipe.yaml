@@ -1,5 +1,16 @@
+#
+# This files describes a component
+# The component can be imported via the gui "File>Import Component from File"
+# This file is written in the YAML-Language see https://en.wikipedia.org/wiki/YAML
+#
+#
+# type describes type of pipe and its resistance model. Available options are ZetaPipe, SplineZetaPipe, DarcyWeissbachPipe, FlowController, Pump and TeePipe
 type: ZetaPipe
+# here the properties of the pipe are described. These change for different types of pipes
 properties:
-  name: "default ZetaPipe"
+  # name of the pipe, this can be any string
+  name: "example ZetaPipe"
+  # discharge coefficient zeta
   zeta: 1
+  # diameter of the pipe in m
   diameter: 1

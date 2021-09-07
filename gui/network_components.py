@@ -244,5 +244,5 @@ class TeePipe(ThreeNodeNetworkComponent):
     def __init__(self, canvas, position, **kwargs):
         super().__init__(canvas, position, **kwargs)
 
-        self.component = component.TJunction(canvas.component_graph)
+        self.component = component.TeePipe(canvas.component_graph)
         self.create_node_handles(self.component)
