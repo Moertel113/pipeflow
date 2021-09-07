@@ -31,3 +31,14 @@ Bei Bildschirmen mit hoher Pixeldichte kann der Umgebungsvariable 'SCALING' die 
 Netzwerkkomponenten können aus der Symbolleiste per "Drag and Drop" auf die Arbeitsfläche bewegt werden. Die Ansicht der Arbeitsfläche und die einzelnen Komponenten lassen sich mit der linken Maustaste bewegen. Über das Mausrad kann die Ansicht vergrößert und verkleinert werden. Wird eine Komponente selektiert, so werden auf der rechten Seite die Eigenschaften der Komponente angezeigt. Die Werte sind in SI-Einheiten. Diese können hier auch editiert werden. Mit der Entfernentaste werden ein oder mehrere Komponenten gelöscht. Über die roten Knoten können Komponenten miteinander verbunden werden. Die Verbindung wird über eine Linie schematisch dargestellt. Über Datei>Add Component from File, können konfigurierte Komponenten auf dem Dateisystem zum Netzwerk hinzugefügt werden. Beispiele sind in "example_components" zu finden.
 
 Ist ein Netzwerk erstellt, so kann mit dem Button "Calculate" das Netzwerk berechnet werden. Die Ergebnisse sind für die jeweilige Komponente unter "Results" zu finden.
+
+# Tastenkürzel
+
+| Tastenkombination | Funktion |
+|:---|:---|
+| Strg - + | Zoom in |
+| Strg - - | Zoom out |
+| Strg - h | Ansicht zurücksetzen |
+| Strg - a | alles markieren |
+| Entf | Auswahl löschen |
+| Rücktaste | Auswahllöschen |
