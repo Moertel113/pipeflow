@@ -23,8 +23,8 @@ class ZetaModel(ResistanceModelInterface):
     def calculate_r(self, pressure_difference, volume_flow):
         """
         calculates hydraulic resistance based on zeta
-        :param pressure_difference:
-        :param volume_flow:
+        :param pressure_difference: the pressure difference ist not used in this model
+        :param volume_flow: the current volume flow at this edge
         :return: hydraulic resistance
         """
         return (8 * self.fluid_density * self.properties["zeta"]) / (math.pi ** 2 * self.properties["diameter"] ** 4)
@@ -68,8 +68,8 @@ class SplineZetaModel(ResistanceModelInterface):
     def calculate_r(self, pressure_difference, volume_flow):
         """
         calculates hydraulic resistance based on zeta
-        :param pressure_difference:
-        :param volume_flow:
+        :param pressure_difference: the pressure difference ist not used in this model
+        :param volume_flow: the current volume flow at this edge
         :return: hydraulic resistance
         """
         v = (4 * abs(volume_flow)) / (math.pi * self.properties["diameter"] ** 2)
@@ -133,8 +133,8 @@ class DarcyWeissbachModel(ResistanceModelInterface):
     def calculate_r(self, pressure_difference, volume_flow):
         """
         calculates the hydraulic resistance of an edge
-        :param pressure_difference:  pressure difference at edge
-        :param volume_flow: volume_flow of edge
+        :param pressure_difference: the pressure difference ist not used in this model
+        :param volume_flow: the current volume flow at this edge
         :return: hydraulic resistance
         """
 
@@ -150,8 +150,8 @@ class FlowControlModel(ResistanceModelInterface):
     def calculate_r(self, pressure_difference, volume_flow):
         """
         calculate R so that the desired volume flow is achieved at the given pressure difference
-        :param pressure_difference:
-        :param volume_flow:
+        :param pressure_difference: the current pressure difference at the edge
+        :param volume_flow: the current volume flow is not use in this model
         :return:
         """
         r = pressure_difference / (self.properties["volume_flow"] ** 2)
@@ -169,6 +169,12 @@ class TempTJunctionModel(ResistanceModelInterface):
         self.key = key
 
     def calculate_r(self, pressure_difference, volume_flow):
+        """
+        calculates hydraulic resistance based on zeta
+        :param pressure_difference: the pressure difference ist not used in this model
+        :param volume_flow: the current volume flow at this edge
+        :return: hydraulic resistance
+        """
         return (8 * self.fluid_density * self.properties[f"zeta_{self.key}"]) / (
                     math.pi ** 2 * self.properties[f"diameter_{self.key}"] ** 4)
 
@@ -176,4 +182,10 @@ class TempTJunctionModel(ResistanceModelInterface):
 class NoResistance(ResistanceModelInterface):
 
     def calculate_r(self, pressure_difference, volume_flow):
+        """
+        always returns no resistance
+        :param pressure_difference: pressure difference ist not used
+        :param volume_flow: volume flow is not used
+        :return:
+        """
         return 0
