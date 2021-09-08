@@ -6,6 +6,59 @@ import scipy as sc
 import math
 
 
+class Variable:
+    def __init__(self, value, unit):
+        self.unknown = False
+        self.value = value
+        self.unit = unit
+
+    def get_value(self):
+        return self.value
+
+    def set_value(self, value):
+        self.value = value
+
+    def is_unknown(self):
+        return self.unknown
+
+    def set_unknown(self, unknown):
+        self.unknown = unknown
+
+    def get_unit(self):
+        return self.unit
+
+    def __str__(self):
+        return f"{str(self.value)} {self.unit.symbol}"
+
+    def __repr__(self):
+        if self.unknown:
+            return f"<Variable: unknown>"
+        return f"<Variable: {str(self)}>"
+
+
+class Unit:
+    def __init__(self, quantity, symbol):
+        self.quantity = quantity
+        self.symbol = symbol
+
+    def get_symbol(self):
+        return self.symbol
+
+
+class PressureVar(Variable):
+    UNIT = Unit("pressure", "Pa")
+
+    def __init__(self, value):
+        super().__init__(value, self.UNIT)
+
+
+class VolumeFlowVar(Variable):
+    UNIT = Unit("volume_flow", "m^3/s")
+
+    def __init__(self, value):
+        super().__init__(value, self.UNIT)
+
+
 class FlowGraph:
 
     def __init__(self, fluid_density, fluid_dyn_viscosity):
@@ -20,6 +73,7 @@ class FlowGraph:
         self.graph = nx.DiGraph()
 
         self.unknowns = dict()
+        self.new_unknowns = []
         self.solution = None
 
     def debug_graph_vis(self):
@@ -57,6 +111,10 @@ class FlowGraph:
         :return: equation system
         """
 
+        """
+        for i in range(len(vec)):
+            self.new_unknowns[i].set_value(vec[i])
+        """
         # set unknowns
         for i in range(len(vec)):
             list(self.unknowns.values())[i][0] = vec[i]
@@ -102,15 +160,24 @@ class FlowGraph:
 
     # node methods
 
-    def __set_node_attribute(self, node_id, attribute, value):
+    def __set_node_attribute(self, node_id, attribute, variable):
+        """
+        if variable.is_unknown():
+            self.new_unknowns.append(variable)
+        else:
+            if variable in self.new_unknowns:
+                self.new_unknowns.remove(variable)
+
+        self.graph.nodes[node_id][attribute] = variable
+        """
         # keep track of unknown values
-        if value is None:
+        if variable is None:
             self.unknowns[id(self.graph.nodes[node_id][attribute])] = self.graph.nodes[node_id][attribute]
         else:
             if id(self.graph.nodes[node_id][attribute]) in self.unknowns:
                 self.unknowns.pop(id(self.graph.nodes[node_id][attribute]))
         # add attribute
-        self.graph.nodes[node_id][attribute][0] = value
+        self.graph.nodes[node_id][attribute][0] = variable
 
     def add_node(self, node_id, pressure, external_volume_inflow):
         """
