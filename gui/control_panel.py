@@ -3,6 +3,7 @@ import tkinter.messagebox
 from tkinter import ttk
 import gui.network_components
 from tkinter import messagebox
+from model import flow_graph
 
 
 class ControlPanel(tk.Frame):
@@ -83,10 +84,11 @@ class PropertyEditor(tk.Frame):
             raw_value = event.widget.get()
 
             if property == "name":
-                value = str(raw_value)
+                self.selection.set_property(property, str(raw_value))
             elif property == "reynold_spline_values" or property == "zeta_spline_values":
                 try:
                     value = [float(i) for i in raw_value[1:-1].split(",")]
+                    self.selection.set_property(property, value)
                 except ValueError as e:
                     tkinter.messagebox.showinfo("Input Error", f"While trying to read the list an error occured: {e}")
                     reset_field()
@@ -94,12 +96,15 @@ class PropertyEditor(tk.Frame):
             else:
                 try:
                     value = float(raw_value)
+
+                    if isinstance(properties[property], flow_graph.Variable):
+                        properties[property].set_value(value)
+                    else:
+                        self.selection.set_property(property, value)
                 except ValueError as e:
                     tkinter.messagebox.showinfo("Input Error", f"While trying to read the float an error occured: {e}")
                     reset_field()
-                    return
 
-            self.selection.set_property(property, value)
             self.update_information()
 
         for property in properties:
@@ -107,7 +112,10 @@ class PropertyEditor(tk.Frame):
                                                 row=line, padx=self.padding, pady=self.padding, sticky=tk.NSEW)
             e = ttk.Entry(self)
             e.grid(column=1, row=line, padx=self.padding, pady=self.padding, sticky=tk.NSEW)
-            e.insert(0, str(properties[property]))
+            if isinstance(properties[property], flow_graph.Variable):
+                e.insert(0, str(properties[property].get_value()))
+            else:
+                e.insert(0, str(properties[property]))
             e.bind("<Return>", lambda event, p=property: on_return(event, p))
             e.bind("<FocusOut>", lambda event, p=property: on_return(event, p))
             line += 1
@@ -144,7 +152,7 @@ class ResultsViewer(tk.Frame):
         for property in properties:
             ttk.Label(self, text=property).grid(column=0,
                                                 row=line, padx=self.padding, pady=self.padding, sticky=tk.NSEW)
-            text = f"{properties[property]:10.4f}" if properties[property] is not None else "Unknown"
+            text = properties[property]
             # text = properties[property]
             ttk.Label(self, text=text).grid(column=1, row=line, padx=self.padding,
                                             pady=self.padding, sticky=tk.NSEW)

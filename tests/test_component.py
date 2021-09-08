@@ -11,10 +11,10 @@ class TestComponentsZetaPipe(unittest.TestCase):
         # test pipe
         cg = cp.ComponentGraph(fluid_density, fluid_dyn_viscosity)
         a = cp.ZetaPipe(cg, 1, 1)
-        cg.set_node_pressure(a.inlet, 1)
+        cg.get_node_pressure(a.inlet).set_value(1)
         cg.solve()
 
-        self.assertAlmostEqual(1.0122169395654614, cg.get_volume_flow(a.get_edge()))
+        self.assertAlmostEqual(1.0122169395654614, cg.get_volume_flow(a.get_edge()).get_value())
 
     def test_2(self):
         # greater zeta pipe
