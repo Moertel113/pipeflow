@@ -8,6 +8,7 @@ class MyTestCase(unittest.TestCase):
 
         a = component.ZetaPipe(g, 1, 1)
 
+        self.assertEqual(3, len(g.find_unknowns()))
         print(g.find_unknowns())
 
 

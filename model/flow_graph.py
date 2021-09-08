@@ -15,8 +15,9 @@ class Variable:
     def get_value(self):
         return self.value
 
-    def set_value(self, value):
-        self.unknown = False
+    def set_value(self, value, stay_unknown=False):
+        if not stay_unknown:
+            self.unknown = False
         self.value = value
 
     def is_unknown(self):
@@ -29,13 +30,10 @@ class Variable:
         return self.unit
 
     def __str__(self):
-        if self.unknown:
-            return f"unknown"
-        return f"{self.value:0.4f} {self.unit.symbol}"
+        s = f"{self.value:0.4f}" if self.value is not None else "N/A"
+        return f"{s} {self.unit.symbol}"
 
     def __repr__(self):
-        if self.unknown:
-            return f"<Variable: unknown>"
         return f"<Variable: {str(self)}>"
 
 
@@ -135,7 +133,7 @@ class FlowGraph:
 
         # set unknown
         for i in range(len(vec)):
-            self.unknowns[i].set_value(vec[i])
+            self.unknowns[i].set_value(vec[i], stay_unknown=True)
 
         # eq contains the equation system
         eq = []

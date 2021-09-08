@@ -154,8 +154,10 @@ class FlowControlModel(ResistanceModelInterface):
         :param volume_flow: the current volume flow is not use in this model
         :return:
         """
+        print(volume_flow)
         r = pressure_difference / (self.properties["volume_flow"] ** 2)
         # the resistance must be positive, the flow control can not increase pressure like a pump
+        print(r)
         if r >= 0:
             return r
         else:
