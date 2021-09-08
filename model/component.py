@@ -1,6 +1,9 @@
+import numpy as np
+
 from model import flow_graph
 from model import resistance_model
 import uuid
+import scipy.optimize
 
 
 class ComponentGraph(flow_graph.FlowGraph):
@@ -8,6 +11,8 @@ class ComponentGraph(flow_graph.FlowGraph):
     def __init__(self, fluid_density, fluid_dyn_viscosity):
         super().__init__(fluid_density, fluid_dyn_viscosity)
         self.components = set()
+
+        self.flow_controller = []
 
     def connect(self, node_a, node_b):
         self.add_edge(node_a, node_b, flow_graph.UnknownVolumeFlowVar(), resistance_model.NoResistance({}))
@@ -36,6 +41,58 @@ class ComponentGraph(flow_graph.FlowGraph):
 
         for node in node_a, node_b:
             set_knowns(node)
+
+    def add_flow_controller(self, flow_controller):
+        self.flow_controller.append(flow_controller)
+
+    def solve(self):
+
+        controllers = self.flow_controller.copy()
+
+        # reset zeta
+        for c in controllers:
+            c.set_property("zeta", 0)
+
+        super().solve()
+
+        def has_enough_flow(c):
+            # the controller cant do anything, if the flow is to low
+            actual_flow = self.get_volume_flow(c.get_edge()).get_value()
+            desired_flow = c.properties["volume_flow"]
+            return actual_flow > desired_flow
+
+        # search for inoperable controllers
+        to_remove = []
+        for controller in self.flow_controller:
+            if controller.get_edge() not in self.graph.edges:
+                # skip if the controller is not on the graph anymore
+                to_remove.append(controller)
+            if not has_enough_flow(controller):
+                # the controller cant do anything, if the flow is to low, even if zeta is 0
+                to_remove.append(controller)
+
+        # remove them
+        for c in to_remove:
+            controllers.remove(c)
+
+        if controllers:
+            solution = scipy.optimize.root(lambda zetas: self.equations(controllers, zetas), np.ones(len(controllers)),
+                                           method="hybr", options={"xtol": 0.0001, "maxfev": 1000})
+
+            # print(solution)
+
+        print("done")
+
+    def equations(self, controllers, zetas):
+        eq = []
+        for i in range(len(controllers)):
+            c = controllers[i]
+            c.set_property("zeta", zetas[i])
+            super().solve()
+            flow = self.get_volume_flow(c.get_edge()).get_value()
+            desired_flow = c.properties["volume_flow"]
+            eq.append(flow - desired_flow)
+        return eq
 
 
 class Component:
@@ -126,15 +183,26 @@ class DarcyWeissbachPipe(AbstractPipe):
         self.component_graph.add_edge(self.inlet, self.outlet, flow_graph.UnknownVolumeFlowVar(), self.resistance_model)
 
 
-class FlowController(AbstractPipe):
-    PROPERTIES = {"name", "volume_flow"}
+class FlowController(ZetaPipe):
+    def __init__(self, component_graph, desired_volume_flow):
+        super().__init__(component_graph, 0, 1)
+        self.properties["volume_flow"] = desired_volume_flow
+        self.component_graph.add_flow_controller(self)
+
+
+"""class FlowController(AbstractPipe):
+    PROPERTIES = {"name", "volume_flow", "r"}
 
     def __init__(self, component_graph, desired_volume_flow):
-        self.properties = {"volume_flow": desired_volume_flow}
+        self.properties = {"volume_flow": desired_volume_flow,
+                           "r": 0}
         super().__init__(component_graph, self.properties)
+
+        self.component_graph.add_flow_controller(self)
+
         self.component_graph.add_edge(self.inlet, self.outlet, volume_flow=flow_graph.UnknownVolumeFlowVar(),
                                       resistance_model=resistance_model.FlowControlModel(
-                                          self.properties))
+                                          self.properties))"""
 
 
 class PressureSource(Component):
@@ -151,6 +219,7 @@ class PressureSource(Component):
         return {"volume_flow": self.component_graph.get_node_external_volume_inflow(self.node),
                 "pressure": self.component_graph.get_node_pressure(self.node),
                 }
+
 
 class TeePipe(Component):
     PROPERTIES = {"name", "zeta_in", "zeta_out", "zeta_branch", "diameter_in", "diameter_out", "diameter_branch"}

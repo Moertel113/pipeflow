@@ -138,14 +138,6 @@ class TestComponentsHagenPoiseuillePipe(unittest.TestCase):
 
 class TestComponentFlowController(unittest.TestCase):
 
-    def test_1(self):
-        # simple test
-        g = cp.ComponentGraph(fluid_density, fluid_dyn_viscosity)
-        a = cp.FlowController(g, desired_volume_flow=1)
-        g.solve()
-
-        self.assertAlmostEqual(1.00, get_v(g, a), places=3)
-
     def test_2(self):
         # two pipes the FlowController decreases flow
         g = cp.ComponentGraph(fluid_density, fluid_dyn_viscosity)
@@ -160,10 +152,11 @@ class TestComponentFlowController(unittest.TestCase):
     def test_3(self):
         # two pipes the FlowController decreases flow
         g = cp.ComponentGraph(fluid_density, fluid_dyn_viscosity)
+        p = cp.PressureSource(g, 1)
         a = cp.ZetaPipe(g, 1, diameter=1)
         b = cp.FlowController(g, desired_volume_flow=0.1)
+        g.connect(p.node, a.inlet)
         g.connect(a.outlet, b.inlet)
-        set_p(g, a.inlet, 1)
         g.solve()
         self.assertAlmostEqual(0.1, get_v(g, a), places=3)
 
@@ -187,6 +180,48 @@ class TestComponentFlowController(unittest.TestCase):
         g.solve()
 
         self.assertAlmostEqual(0.716, get_v(g, a), places=3)
+
+    def test_6(self):
+        # two controllers
+        g = cp.ComponentGraph(fluid_density, fluid_dyn_viscosity)
+        p = cp.PressureSource(g, 1)
+        t = cp.TeePipe(g)
+        a = cp.FlowController(g, desired_volume_flow=1)
+        b = cp.FlowController(g, desired_volume_flow=1)
+        g.connect(p.node, t.inlet)
+        g.connect(t.outlet, a.inlet)
+        g.connect(t.branch, b.inlet)
+        g.solve()
+
+        self.assertAlmostEqual(0.4526, get_v(g, a), places=3)
+
+    def test_7(self):
+        # two controllers
+        g = cp.ComponentGraph(fluid_density, fluid_dyn_viscosity)
+        p = cp.PressureSource(g, 1)
+        t = cp.TeePipe(g)
+        a = cp.FlowController(g, desired_volume_flow=.1)
+        b = cp.FlowController(g, desired_volume_flow=.1)
+        g.connect(p.node, t.inlet)
+        g.connect(t.outlet, a.inlet)
+        g.connect(t.branch, b.inlet)
+        g.solve()
+
+        self.assertAlmostEqual(0.1, get_v(g, a), places=3)
+
+    def test_8(self):
+        # two controllers
+        g = cp.ComponentGraph(fluid_density, fluid_dyn_viscosity)
+        p = cp.PressureSource(g, 1)
+        t = cp.TeePipe(g)
+        a = cp.FlowController(g, desired_volume_flow=.1)
+        b = cp.FlowController(g, desired_volume_flow=.1)
+        g.connect(p.node, t.inlet)
+        g.connect(t.outlet, a.inlet)
+        g.connect(t.branch, b.inlet)
+        g.solve()
+
+        self.assertAlmostEqual(0.1, get_v(g, b), places=3)
 
 
 class TestComponentTJunction(unittest.TestCase):
